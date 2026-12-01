@@ -1,0 +1,17 @@
+{
+  "id": "r006",
+  "title": "Five Spokes into a Star",
+  "author_note": "Follow the pentagon in order, or skip a point each time to trace the star. Five spokes join corresponding points on the two routes.",
+  "rows": [
+    "0100110000",
+    "1010001000",
+    "0101000100",
+    "0010100010",
+    "1001000001",
+    "1000000110",
+    "0100000011",
+    "0010010001",
+    "0001011000",
+    "0000101100"
+  ]
+}
