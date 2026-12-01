@@ -1,0 +1,14 @@
+{
+  "id": "r004",
+  "title": "Two Ears on a Pentagon",
+  "author_note": "Vertices 0–4 form a pentagon. The two ears attach to disjoint pairs of non-neighbors, then link to each other: an independent set can take at most one ear and two pentagon vertices.",
+  "rows": [
+    "0100110",
+    "1010001",
+    "0101010",
+    "0010101",
+    "1001000",
+    "1010001",
+    "0101010"
+  ]
+}
