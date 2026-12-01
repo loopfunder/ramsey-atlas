@@ -40,6 +40,8 @@ python3 -m http.server 8080
 
 `graphs/index.json` is generated at deploy time (and git ignores it). Re-run `node tools/registry/build-graphs-index.mjs` after adding a new graph to see it in your local preview.
 
+[Watch the live drawers, replay the collection, and record a headless preview](docs/LIVE_VIEWER.md).
+
 ## How a pull request is checked
 
 `.github/workflows/desk-check.yml` runs on every pull request with a read-only credential and no secrets. All code it runs comes from the base branch. It fetches the pull request's merge commit as data and:

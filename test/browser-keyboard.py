@@ -1,21 +1,10 @@
 """Optional local UI regression. Run with Python Playwright and an installed Chromium."""
-import os
-import threading
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-
 from playwright.sync_api import sync_playwright
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from headless_atlas import pages, browser_options
 
 
 def check_viewport(page, url):
+    page.route('https://**/*', lambda route: route.abort())
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(url, wait_until="networkidle")
@@ -47,21 +36,17 @@ def check_viewport(page, url):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=ROOT)) as server:
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            with sync_playwright() as runner:
-                browser = runner.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    options = browser_options()
+    with pages() as url, sync_playwright() as runner:
+        for width, height in [(375, 812), (1440, 850)]:
+            browser = runner.chromium.launch(**options)
+            try:
+                context = browser.new_context(viewport={'width': width, 'height': height})
                 try:
-                    for width, height in [(375, 812), (1280, 850)]:
-                        context = browser.new_context(viewport={"width": width, "height": height})
-                        try:
-                            check_viewport(context.new_page(), f"http://127.0.0.1:{server.server_port}/")
-                            print(f"{width} × {height} passed")
-                        finally:
-                            context.close()
-                    assert not browser.contexts
+                    check_viewport(context.new_page(), url)
+                    print(f'{width} × {height} passed')
                 finally:
-                    browser.close()
-        finally:
-            server.shutdown()
+                    context.close()
+                assert not browser.contexts
+            finally:
+                browser.close()

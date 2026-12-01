@@ -1,25 +1,20 @@
 """Exercise the public catalogue with the generated registry in an isolated browser."""
 import json
-import os
 import sys
-import threading
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-
+import re
 from playwright.sync_api import sync_playwright
+from headless_atlas import ROOT as root, pages, browser_options
 
-root = Path(__file__).resolve().parents[1]
 index = json.loads((root / 'graphs/index.json').read_text())
 entries = index['graphs']
 open_items = index['open']
-with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=root)) as server, sync_playwright() as runner:
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f'http://127.0.0.1:{server.server_port}/'
-    browser = runner.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+options = browser_options()
+with pages() as url, sync_playwright() as runner:
     for width, height in [(375, 812), (1440, 940)]:
+        browser = runner.chromium.launch(**options)
         context = browser.new_context(viewport={'width': width, 'height': height}, permissions=['clipboard-read', 'clipboard-write'], reduced_motion='reduce', color_scheme='light')
         page = context.new_page()
+        page.route('https://**/*', lambda route: route.abort())
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(url, wait_until='networkidle')
@@ -40,7 +35,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
                 assert detail['summary'] in card.inner_text()
                 assert f"{detail['effort']['minutes']} min" in card.inner_text()
                 assert card.locator('img').get_attribute('src') == './' + detail['preview']
-                assert card.locator('.slot-link').get_attribute('href') == 'https://loopfunder.com/help-build/ramsey-atlas'
+                assert card.locator('.slot-link').get_attribute('href') == 'https://loopfunder.com/help-build/ramsey-atlas?claim=' + item['item_id'], 'Open slots must link to their own reservation card'
         for entry in entries:
             card = page.locator('.graph-card').filter(has=page.locator(f'[href="#{entry["id"]}"]'))
             assert entry['title'] in card.inner_text() and entry['author'] in card.inner_text()
@@ -50,6 +45,16 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate('window.scrollTo(0,0)')
         if '--capture' in sys.argv:
             page.screenshot(path=root / f'scratch/catalogue-{width}.png', full_page=True)
+        for tier in ('starter','standard','showcase'):
+            item = next(i for i in open_items if i['detail']['tier'] == tier)
+            page.goto(url + '#' + item['item_id'])
+            dialog = page.get_by_role('dialog')
+            dialog.wait_for()
+            assert item['title'] in dialog.inner_text()
+            assert f"{item['detail']['effort']['minutes']} min" in dialog.inner_text()
+            assert dialog.locator('.slot-link').get_attribute('href').endswith('?claim='+item['item_id'])
+            page.keyboard.press('Escape')
+        assert not re.search(r'!|\b(?:token|sokoban|prize|money|openai|anthropic|claude|gemini|gpt)\b',page.locator('body').inner_text(),re.I)
         page.goto(url + '#' + entries[-1]['id'])
         page.locator('#graph-title').wait_for()
         page.get_by_role('button', name='Dark theme').click()
@@ -65,4 +70,4 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
         assert not errors, errors
         context.close()
         print(f'{width} × {height} passed')
-    browser.close()
+        browser.close()

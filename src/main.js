@@ -1,3 +1,5 @@
+import { mountDrawers } from './drawers.js';
+import { slotStatus } from './live-world.js';
 import { samples } from './samples.js';
 import {
   isAtlasId,
@@ -16,9 +18,9 @@ function isCount(v, min, max) {
   return Number.isSafeInteger(v) && v >= min && v <= max;
 }
 
-export async function loadAtlas(fetchAtlas = fetch) {
+export async function loadAtlas(fetchAtlas = fetch, signal) {
   try {
-    const response = await fetchAtlas('./graphs/index.json');
+    const response = await fetchAtlas('./graphs/index.json', {cache:'no-cache', signal:signal ? AbortSignal.any([signal,AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000)});
     if (!response.ok) throw new Error('Atlas unavailable');
     const data = await response.json();
     if (!Array.isArray(data?.graphs)) throw new Error('Invalid atlas');
@@ -197,8 +199,10 @@ async function copyLink(button, entry) {
   }
 }
 
-function graphCard(entry) {
+function graphCard(entry, placement, arrived) {
   const card = el('li', 'graph-card');
+  card.dataset.slot = entry.id;
+  if (arrived) card.classList.add('arriving');
   const link = el('a', 'graph-link');
   link.href = `#${entry.id}`;
 
@@ -227,13 +231,16 @@ function graphCard(entry) {
   copy.addEventListener('click', () => copyLink(copy, entry));
   const credit = el('div', 'credit');
   credit.append(author, copy);
+  if (placement) card.append(el('p', 'placement', placement));
   card.append(link, credit);
   return { card, link };
 }
 
-function slotCard(item) {
+function slotCard(item, row, openSlot) {
   const { item_id, spec, detail } = item;
-  const card = el('li', 'slot-card');
+  const card = el(openSlot ? 'li' : 'article', 'slot-card');
+  card.dataset.slot = item_id;
+  card.dataset.state = row?.state ?? 'open';
   const image = el('img', 'slot-plate');
   image.src = `./${detail.preview}`;
   image.alt = `Unfinished ${spec.n}-vertex path study for ${item_id}`;
@@ -241,17 +248,35 @@ function slotCard(item) {
   image.height = 108;
   image.loading = 'lazy';
   const body = el('div', 'slot-body');
+  const heading = el('h3', 'card-title');
+  if (openSlot) {
+    const inspect = el('button','slot-title-button',item.title);
+    inspect.type='button';
+    inspect.setAttribute('aria-haspopup','dialog');
+    inspect.onclick=()=>openSlot(item_id);
+    heading.append(inspect);
+    card.onclick=e=>{
+      if (!e.target.closest('button,a,details')) openSlot(item_id);
+    };
+  } else {
+    heading.id='slot-title';
+    heading.textContent=item.title;
+  }
   body.append(el('p', 'slot-meta', `${detail.tier} · ${item_id}`),
-    el('h3', 'card-title', `R(${spec.s}, ${spec.t}) > ${spec.n}`),
+    heading,
     el('p', 'slot-description', detail.summary),
     el('p', 'slot-effort', `About ${detail.effort.minutes} min · ${detail.effort.model} compute`));
   const requirements = el('details', 'slot-requirements');
   const needs = el('ul');
   for (const line of detail.needs) needs.append(el('li', null, line));
   requirements.append(el('summary', null, 'What to build'), needs, el('p', null, detail.effort.why));
-  const link = el('a', 'slot-link', 'Add this piece with your own agent');
-  link.href = 'https://loopfunder.com/help-build/ramsey-atlas';
-  body.append(requirements,link);
+  body.append(requirements);
+  if (row) body.append(el('p','slot-state',slotStatus(row)));
+  else {
+    const link = el('a', 'slot-link', 'Claim this spot');
+    link.href = 'https://loopfunder.com/help-build/ramsey-atlas?claim=' + encodeURIComponent(item_id);
+    body.append(link,el('p','slot-how','How it works — reserve this drawer on the board and give the instructions to your agent.'));
+  }
   card.append(image,body);
   return card;
 }
@@ -342,44 +367,77 @@ async function mount() {
     updateTheme();
   });
 
-  const { graphs, open, fallback } = await loadAtlas();
-  const filter = get('slot-tier');
+  const initial = await loadAtlas();
+  let graphs=[], open=null, state, selectedSlot=null, dialogKey='', slotKey='', graphKey='', featuredKey='';
+  const dialog=get('slot-dialog'), filter=get('slot-tier');
+  function openSlot(id) {
+    const item=open?.find(item=>item.item_id===id);
+    if (!item || (state.replaying && !state.presentDay)) return;
+    const row=state.status(id), key=JSON.stringify([item,row]);
+    if (dialog.open && selectedSlot===id && dialogKey===key) return;
+    selectedSlot=id;
+    dialogKey=key;
+    const body=get('slot-description'), wasFocused=body.contains(document.activeElement);
+    body.replaceChildren(slotCard(item,row));
+    if (!dialog.open) dialog.showModal();
+    else if (wasFocused) get('close-slot').focus({preventScroll:true});
+  }
+  get('close-slot').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{ selectedSlot=null; });
   function renderSlots() {
-    if (open === null) {
-      get('slots-count').textContent = 'Open-slot data is unavailable in this index.';
-      filter.disabled = true;
-      return;
+    const items=(open ?? []).filter(item=>filter.value==='all' || item.detail.tier===filter.value);
+    const key=JSON.stringify([state.replaying,open===null,items.map(i=>[i,state.status(i.item_id)])]);
+    if (key===slotKey) return;
+    slotKey=key;
+    get('commissions').hidden=state.replaying;
+    filter.disabled=open===null;
+    const available=items.filter(item=>!state.status(item.item_id)).length;
+    const occupied=items.length-available;
+    get('slots-count').textContent=open===null?'Open-slot data is unavailable in this index.':
+      available+' open '+(available===1?'slot':'slots')+(occupied?' · '+occupied+' in progress':'');
+    const list=get('slot-list'), active=document.activeElement;
+    const focused=list.contains(active) && active.closest('[data-slot]')?.dataset.slot;
+    const existing=new Map([...list.children].map(card=>[card.dataset.slot,card]));
+    for (const [index,item] of items.entries()) {
+      const row=state.status(item.item_id), signature=JSON.stringify([item,row]);
+      let card=existing.get(item.item_id);
+      if (card?.renderKey!==signature) {
+        const next=slotCard(item,row,openSlot); next.renderKey=signature;
+        if (card) card.replaceWith(next);
+        card=next;
+      }
+      if (list.children[index]!==card) list.insertBefore(card,list.children[index] ?? null);
+      existing.delete(item.item_id);
     }
-    const items = open.filter(item => filter.value === 'all' || item.detail.tier === filter.value);
-    get('slots-count').textContent = `${items.length} ${items.length === 1 ? 'open slot' : 'open slots'}`;
-    get('slot-list').replaceChildren(...items.map(slotCard));
+    for (const old of existing.values()) old.remove();
+    if (focused && !active.isConnected)
+      list.querySelector('[data-slot="'+focused+'"] button')?.focus({preventScroll:true});
+
   }
   filter.addEventListener('change', renderSlots);
-  renderSlots();
-  get('atlas-message').hidden = !fallback;
-  get('atlas-count').textContent = `${graphs.length} ${graphs.length === 1 ? 'verified witness graph' : 'verified witness graphs'}`;
-  renderBoundsTable(boundsBody, graphs);
 
-  const featured = graphs.findLast(graph => graph.tier === 'showcase') ?? graphs.at(-1);
-  get('empty').hidden = Boolean(featured);
-  get('feature').hidden = !featured;
-  if (featured) {
-    let flipped = false;
-    const inspect = get('inspect');
-    inspect.href = `#${featured.id}`;
-    inspect.hidden = false;
-    get('feature-id').textContent = featured.id;
-    get('feature-title').textContent = featured.title;
-    renderAuthor(get('feature-author'), featured.author);
-    const draw = () => {
-      const count = flipped ? featured.non_edges : featured.edges;
-      get('featured-diagram').replaceChildren(buildCircleSvg(featured.parsed, { mode: flipped ? 'complement' : 'graph', preview: true }));
-      get('face').textContent = flipped ? 'Ḡ / Reverse' : 'G / Obverse';
-      get('feature-stats').textContent = `${flipped ? 'Complement' : 'Graph'} · ${featured.n} vertices · ${count} edges`;
-      get('flip').setAttribute('aria-pressed', String(flipped));
-    };
-    get('flip').hidden = false;
-    get('flip').addEventListener('click', () => { flipped = !flipped; draw(); });
+  function renderFeature() {
+    const featured=graphs.findLast(graph=>graph.tier==='showcase') ?? graphs.at(-1);
+    const key=JSON.stringify(featured);
+    if (key===featuredKey) return;
+    featuredKey=key;
+    get('empty').hidden=Boolean(featured) || state.replaying;
+    get('feature').hidden=get('inspect').hidden=!featured;
+    if (!featured) return;
+    let flipped=false;
+    get('inspect').href='#'+featured.id;
+    get('feature-id').textContent=featured.id;
+    get('feature-title').textContent=featured.title;
+    renderAuthor(get('feature-author'),featured.author);
+    function draw() {
+      const count=flipped?featured.non_edges:featured.edges;
+      get('featured-diagram').replaceChildren(buildCircleSvg(featured.parsed,{mode:flipped?'complement':'graph',preview:true}));
+      get('face').textContent=flipped?'Ḡ / Reverse':'G / Obverse';
+      get('feature-stats').textContent=(flipped?'Complement':'Graph')+' · '+featured.n+' vertices · '+count+' edges';
+      get('flip').setAttribute('aria-pressed',String(flipped));
+    }
+    get('flip').hidden=false;
+    get('flip').onclick=()=>{flipped=!flipped;draw();};
     draw();
   }
 
@@ -438,10 +496,9 @@ async function mount() {
 
     if (!current) {
       document.title = 'Ramsey Atlas · A field guide to small graphs';
-      const cards = graphs.map((entry) => graphCard(entry));
-      list.replaceChildren(...cards.map(({ card }) => card));
+      if (open?.some(item=>'#'+item.item_id===location.hash) && !state.replaying) openSlot(location.hash.slice(1));
       if (previous) {
-        const prevLink = cards[graphs.indexOf(previous)]?.link;
+        const prevLink = list.querySelector('a[href="#'+previous.id+'"]');
         (prevLink ?? get('atlas-title')).focus();
       }
       return;
@@ -481,7 +538,7 @@ async function mount() {
       backToAtlas();
       return;
     }
-    const idx = (graphs.indexOf(current) + delta + graphs.length) % graphs.length;
+    const idx = (graphs.findIndex(graph => graph.id === current.id) + delta + graphs.length) % graphs.length;
     window.location.hash = graphs[idx].id;
   }
 
@@ -530,7 +587,32 @@ async function mount() {
     event.preventDefault();
   });
 
-  route();
+  mountDrawers(initial,signal=>loadAtlas(fetch,signal),next=>{
+    state=next; graphs=next.graphs; open=next.open;
+    get('atlas-message').hidden=!next.fallback;
+    renderSlots();
+    if (dialog.open && selectedSlot) {
+      if ((state.replaying && !state.presentDay) || !open?.some(item=>item.item_id===selectedSlot)) {
+        const id=selectedSlot;
+        dialog.close();
+        get('drawer-'+id)?.focus({preventScroll:true});
+      } else openSlot(selectedSlot);
+    }
+    renderFeature();
+    get('empty').hidden=Boolean(graphs.length) || state.replaying;
+    const key=JSON.stringify(graphs.map(g=>[g.id,g.rows,g.title,g.author,g.author_note,g.s,g.t,state.replaying?'':state.placement(g.id)]));
+    if (key===graphKey) return;
+    graphKey=key;
+    get('atlas-count').textContent=graphs.length+' verified witness '+(graphs.length===1?'graph':'graphs');
+    renderBoundsTable(boundsBody,graphs);
+    const focus=document.activeElement;
+    const prior=list.contains(focus)?focus.closest('[data-slot]')?.dataset.slot:null;
+    list.replaceChildren(...graphs.map(g=>graphCard(g,state.replaying?'':state.placement(g.id),state.arrived(g.id)).card));
+    if (prior) list.querySelector('[data-slot="'+prior+'"] '+(focus.tagName==='BUTTON'?'button':'a'))?.focus({preventScroll:true});
+    const target=graphs.find(g=>'#'+g.id===location.hash);
+    if (target?.id!==current?.id || (current && JSON.stringify(current)!==JSON.stringify(target))) route();
+    else if (!current && !dialog.open && open?.some(item=>'#'+item.item_id===location.hash)) route();
+  },openSlot);
 }
 
 if (typeof document !== 'undefined') void mount();

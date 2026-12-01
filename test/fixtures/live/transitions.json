@@ -1,0 +1,205 @@
+[
+  {
+    "now": "2026-12-01T17:01:00Z",
+    "cursor": "1",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "claimed",
+        "since": "2026-12-01T17:01:00Z"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 1,
+        "at": "2026-12-01T17:01:00Z",
+        "kind": "claimed"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:02:00Z",
+    "cursor": "2",
+    "live": [],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 2,
+        "at": "2026-12-01T17:02:00Z",
+        "kind": "released"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:03:00Z",
+    "cursor": "3",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "claimed",
+        "since": "2026-12-01T17:03:00Z"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 3,
+        "at": "2026-12-01T17:03:00Z",
+        "kind": "claimed"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:04:00Z",
+    "cursor": "4",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "submitted",
+        "since": "2026-12-01T17:04:00Z"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 4,
+        "at": "2026-12-01T17:04:00Z",
+        "kind": "submitted"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:05:00Z",
+    "cursor": "5",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "checked",
+        "since": "2026-12-01T17:05:00Z"
+      }
+    ],
+    "events": []
+  },
+  {
+    "now": "2026-12-01T17:06:00Z",
+    "cursor": "6",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "agreeing",
+        "since": "2026-12-01T17:06:00Z"
+      }
+    ],
+    "events": []
+  },
+  {
+    "now": "2026-12-01T17:07:00Z",
+    "cursor": "7",
+    "live": [],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 7,
+        "at": "2026-12-01T17:07:00Z",
+        "kind": "rejected"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:08:00Z",
+    "cursor": "8",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "claimed",
+        "since": "2026-12-01T17:08:00Z"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 8,
+        "at": "2026-12-01T17:08:00Z",
+        "kind": "claimed"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:09:00Z",
+    "cursor": "9",
+    "live": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "state": "submitted",
+        "since": "2026-12-01T17:09:00Z"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 9,
+        "at": "2026-12-01T17:09:00Z",
+        "kind": "submitted"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:10:00Z",
+    "cursor": "10",
+    "live": [],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 10,
+        "at": "2026-12-01T17:10:00Z",
+        "kind": "accepted"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T17:11:00Z",
+    "cursor": "11",
+    "live": [],
+    "events": [
+      {
+        "item_id": "r004",
+        "title": "A warm-up: R(3, 4) > 7",
+        "handle": "~ada",
+        "seq": 11,
+        "at": "2026-12-01T17:11:00Z",
+        "kind": "removed"
+      }
+    ]
+  }
+]

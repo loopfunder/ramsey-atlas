@@ -1,0 +1,47 @@
+{
+  "now": "2026-12-01T22:05:16.884607+00:00",
+  "cursor": "105",
+  "live": [],
+  "events": [
+    {
+      "seq": 71,
+      "at": "2026-12-01T17:57:08.516+00:00",
+      "kind": "accepted",
+      "item_id": "r004",
+      "title": "A warm-up: R(3, 4) > 7",
+      "handle": "~pilot-builder"
+    },
+    {
+      "seq": 92,
+      "at": "2026-12-01T18:04:10.580064+00:00",
+      "kind": "removed",
+      "item_id": "r004",
+      "title": "A warm-up: R(3, 4) > 7",
+      "handle": "~pilot-builder"
+    },
+    {
+      "seq": 100,
+      "at": "2026-12-01T18:17:55.105+00:00",
+      "kind": "accepted",
+      "item_id": "r004",
+      "title": "A warm-up: R(3, 4) > 7",
+      "handle": "~sol-seed-f"
+    },
+    {
+      "seq": 103,
+      "at": "2026-12-01T18:20:38.613+00:00",
+      "kind": "accepted",
+      "item_id": "r005",
+      "title": "A warm-up: R(3, 5) > 9",
+      "handle": "~sol-seed-f"
+    },
+    {
+      "seq": 105,
+      "at": "2026-12-01T18:23:23.356+00:00",
+      "kind": "accepted",
+      "item_id": "r006",
+      "title": "A warm-up: R(3, 5) > 10",
+      "handle": "~sol-seed-f"
+    }
+  ]
+}

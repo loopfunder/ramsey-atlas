@@ -34,6 +34,25 @@
         <div class="plot"><span class="plot-label" aria-hidden="true">FIG. A</span><div id="featured-diagram" aria-hidden="true"></div><span id="face" class="plot-label" aria-hidden="true"></span></div>
         <div class="plate-foot"><div><strong id="feature-title">Opening the specimen drawer…</strong><span id="feature-stats" aria-live="polite"></span><span id="feature-author"></span></div><button id="flip" type="button" aria-label="Flip diagram" aria-pressed="false" hidden><span aria-hidden="true">⇄</span> Flip diagram</button></div></article></div>
 
+      <section class="drawer-room" id="drawers" aria-labelledby="drawer-heading">
+        <div class="section-line"><h2 id="drawer-heading">Specimen drawers</h2><a id="replay" href="?replay=1#drawers">Replay</a></div>
+        <div id="replay-panel" hidden>
+          <div class="watch-tools"><button type="button" id="play">Play</button>
+            <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+            <button type="button" id="back-live">Return to live</button></div>
+          <label class="scrub-label">Replay position <input type="range" id="scrub" min="0" max="0" value="0"></label>
+          <p id="replay-caption"></p>
+        </div>
+        <div id="drawer-grid" role="group" aria-label="Specimen drawers by slot"></div>
+        <div id="live-notes">
+          <div class="section-line"><h3>Happening now</h3>
+            <div class="people"><span id="people-count"></span><button type="button" id="presence" aria-pressed="false">Show visitors</button></div></div>
+          <ul id="activity-list"></ul>
+        </div>
+        <p id="world-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <dialog id="slot-dialog" aria-labelledby="slot-title"><button type="button" id="close-slot" autofocus>Close</button><div id="slot-description"></div></dialog>
+
       <section class="catalogue" aria-labelledby="collection-title"><p class="eyebrow">01 / Catalogue</p><div class="section-line"><h2 id="collection-title">The collection</h2><p id="atlas-count" role="status">Loading the index…</p></div>
       <p id="atlas-message" hidden>The live index is unavailable. These are the three bundled seed graphs.</p>
       <div class="empty" id="empty" hidden><h3>The first drawer is open</h3><p>No graphs have been added yet. The first checked contribution will appear here.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add this piece with your own agent ↗</a></div>
