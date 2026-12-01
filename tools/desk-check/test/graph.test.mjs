@@ -3,7 +3,7 @@
 // base item spec before a person or the site ever sees it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, writeFileSync, copyFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,6 @@ import { parseGraph, verifyRamsey, graphFingerprints } from '../lib/ramsey.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const GRAPH_CLI = join(ROOT, 'tools', 'desk-check', 'graph.mjs');
-const LOCAL_CLI = join(ROOT, 'tools', 'desk-check', 'local.mjs');
 
 // Valid 7-vertex witness for R(3, 4) > 7 (9 edges, no K3, no I4).
 const SAMPLE_ROWS = [
@@ -54,8 +53,10 @@ function complementRows(rows) {
   return rows.map((row, i) => [...row].map((ch, j) => (i === j ? '0' : ch === '1' ? '0' : '1')).join(''));
 }
 
-test('the three seed graphs are accepted against their base items and each other', () => {
-  const graphsDir = join(ROOT, 'graphs');
+test('the three seed graphs are accepted against their base items and each other', t => {
+  const graphsDir = mkdtempSync(join(tmpdir(), 'ramsey-seed-'));
+  t.after(() => rmSync(graphsDir, { recursive: true, force: true }));
+  for (const id of ['r001','r002','r003']) copyFileSync(join(ROOT, 'graphs', id+'.json'), join(graphsDir,id+'.json'));
   const itemsDir = join(ROOT, 'desk', 'items');
   const files = readdirSync(graphsDir).filter((f) => /^r[0-9]{3}\.json$/.test(f)).sort();
   assert.ok(files.includes('r001.json') && files.includes('r002.json') && files.includes('r003.json'));
@@ -262,9 +263,17 @@ test('copy check rejects exact copies, vertex relabellings, complements (when s=
   assert.equal(okRes.ok, true, okRes.errors.join('; '));
 });
 
-test('local.mjs accepts all three seed graphs and prints ACCEPTED', () => {
+test('local.mjs accepts all three seed graphs and prints ACCEPTED', t => {
+  const root = mkdtempSync(join(tmpdir(), 'ramsey-local-seeds-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  cpSync(join(ROOT, 'tools', 'desk-check'), join(root, 'tools', 'desk-check'), { recursive: true });
+  cpSync(join(ROOT, 'desk'), join(root, 'desk'), { recursive: true });
+  mkdirSync(join(root, 'graphs'));
   for (const id of ['r001', 'r002', 'r003']) {
-    const r = spawnSync(process.execPath, [LOCAL_CLI, `graphs/${id}.json`], { cwd: ROOT, encoding: 'utf8' });
+    copyFileSync(join(ROOT, 'graphs', id + '.json'), join(root, 'graphs', id + '.json'));
+  }
+  for (const id of ['r001', 'r002', 'r003']) {
+    const r = spawnSync(process.execPath, ['tools/desk-check/local.mjs', `graphs/${id}.json`], { cwd: root, encoding: 'utf8' });
     assert.equal(r.status, 0, `${id}: ${r.stdout}\n${r.stderr}`);
     assert.match(r.stdout, new RegExp(`^ACCEPTED: ${id} \\(n=\\d+, no K\\d+, no I\\d+, \\d+ edges\\)$`, 'm'));
   }

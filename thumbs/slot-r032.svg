@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 108" role="img">
+<title>r032 · showcase path study, target R(4,5) greater than 23</title>
+<rect width="200" height="108" fill="#f1f0e4"/>
+<circle cx="55" cy="55" r="41" fill="none" stroke="#a9b5a2" stroke-dasharray="1 3"/>
+<path d="M66.06 15.52L88.5 78.64M66.06 15.52L84.96 27.02M84.96 27.02L25.04 27.02M55 14L95.14 46.66M95.14 46.66L60.58 95.62M60.58 95.62L49.42 95.62M80.87 86.8L71.33 92.61M95.9 57.8L71.33 92.61M95.9 57.8L29.13 86.8M91.4 36.14L18.6 36.14M38.67 92.61L18.6 36.14M38.67 92.61L14.1 57.8M76.3 19.97L14.86 46.66M76.3 19.97L16.37 68.73M16.37 68.73L43.94 15.52" fill="none" stroke="#7b8878" stroke-width="1.3" stroke-dasharray="3 2"/>
+<g fill="#ead9a6" stroke="#254636" stroke-width="1.2"><circle cx="55" cy="14" r="1.7"/><circle cx="66.06" cy="15.52" r="1.7"/><circle cx="76.3" cy="19.97" r="1.7"/><circle cx="84.96" cy="27.02" r="1.7"/><circle cx="91.4" cy="36.14" r="1.7"/><circle cx="95.14" cy="46.66" r="1.7"/><circle cx="95.9" cy="57.8" r="1.7"/><circle cx="93.63" cy="68.73" r="1.7"/><circle cx="88.5" cy="78.64" r="1.7"/><circle cx="80.87" cy="86.8" r="1.7"/><circle cx="71.33" cy="92.61" r="1.7"/><circle cx="60.58" cy="95.62" r="1.7"/><circle cx="49.42" cy="95.62" r="1.7"/><circle cx="38.67" cy="92.61" r="1.7"/><circle cx="29.13" cy="86.8" r="1.7"/><circle cx="21.5" cy="78.64" r="1.7"/><circle cx="16.37" cy="68.73" r="1.7"/><circle cx="14.1" cy="57.8" r="1.7"/><circle cx="14.86" cy="46.66" r="1.7"/><circle cx="18.6" cy="36.14" r="1.7"/><circle cx="25.04" cy="27.02" r="1.7"/><circle cx="33.7" cy="19.97" r="1.7"/><circle cx="43.94" cy="15.52" r="1.7"/></g>
+<g fill="#264638" font-family="monospace"><text x="115" y="38" font-size="14">R(4,5)</text>
+  <path d="M115 54h68" stroke="#c4c9ba" stroke-width="4"/><path d="M115 54h65.17" stroke="#986129" stroke-width="4"/>
+  <text x="115" y="71" font-size="11">23 of 24</text>
+<text x="150" y="90" text-anchor="middle" font-size="10">r032 · showcase</text></g></svg>

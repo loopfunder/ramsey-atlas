@@ -6,6 +6,7 @@ import {
   circleLayout,
   proofText,
   summarizeBounds,
+  tripleCensus,
   describeGraph,
 } from './viewer.js';
 
@@ -42,11 +43,17 @@ export async function loadAtlas(fetchAtlas = fetch) {
       ids.add(entry.id);
       return { ...entry, parsed };
     });
-    return { graphs, fallback: false };
+    const open = Array.isArray(data.open) ? data.open.filter(item =>
+      isAtlasId(item?.item_id) && !ids.has(item.item_id) &&
+      ['starter', 'standard', 'showcase'].includes(item.detail?.tier) &&
+      item.detail.preview === `thumbs/slot-${item.item_id}.svg` &&
+      validText(item.detail.summary, 600) && Array.isArray(item.detail.needs) &&
+      item.detail.effort && item.spec) : null;
+    return { graphs, open, fallback: false };
   } catch {
     return {
       graphs: samples.map((sample) => ({ ...sample, parsed: parseMatrix(sample.rows) })),
-      fallback: true,
+      fallback: true, open: null,
     };
   }
 }
@@ -67,7 +74,7 @@ function svgEl(tag, attrs = {}) {
 function renderAuthor(byline, author) {
   byline.replaceChildren();
   const hasHandle = author && /^[a-z0-9-]+$/i.test(author) && author !== 'seed' && author !== 'unknown';
-  const name = author === 'seed' ? 'the seed collection' : (!author || author === 'unknown') ? 'an unrecorded contributor' : author.replace(/^~/, '');
+  const name = author === 'seed' ? 'the seed collection' : (!author || author === 'unknown') ? 'an unrecorded contributor' : author;
   byline.hidden = false;
 
   const attribution = el(hasHandle ? 'a' : 'span', null, name);
@@ -197,11 +204,17 @@ function graphCard(entry) {
 
   const preview = el('div', 'preview');
   preview.setAttribute('aria-hidden', 'true');
-  preview.append(el('span', 'tab', entry.id), buildCircleSvg(entry.parsed, { mode: 'graph', preview: true }), el('span', 'card-arrow', '↗'));
+  const plate = el('img', 'specimen-plate');
+  plate.src = `./thumbs/${entry.id}.svg`;
+  plate.alt = '';
+  plate.width = 200;
+  plate.height = 108;
+  plate.loading = 'lazy';
+  preview.append(plate);
 
   const summary = el('div', 'card-summary');
   summary.append(
-    el('p', 'card-bound', `R(${entry.s}, ${entry.t}) > ${entry.n}`),
+    el('p', 'card-bound', `${entry.id} · R(${entry.s}, ${entry.t}) > ${entry.n}`),
     el('h3', 'card-title', entry.title),
     el('p', 'card-stats', `${entry.n} vertices · ${entry.edges} edges · ${entry.non_edges} non-edges`),
   );
@@ -216,6 +229,43 @@ function graphCard(entry) {
   credit.append(author, copy);
   card.append(link, credit);
   return { card, link };
+}
+
+function slotCard(item) {
+  const { item_id, spec, detail } = item;
+  const card = el('li', 'slot-card');
+  const image = el('img', 'slot-plate');
+  image.src = `./${detail.preview}`;
+  image.alt = `Unfinished ${spec.n}-vertex path study for ${item_id}`;
+  image.width = 200;
+  image.height = 108;
+  image.loading = 'lazy';
+  const body = el('div', 'slot-body');
+  body.append(el('p', 'slot-meta', `${detail.tier} · ${item_id}`),
+    el('h3', 'card-title', `R(${spec.s}, ${spec.t}) > ${spec.n}`),
+    el('p', 'slot-description', detail.summary),
+    el('p', 'slot-effort', `About ${detail.effort.minutes} min · ${detail.effort.model} compute`));
+  const requirements = el('details', 'slot-requirements');
+  const needs = el('ul');
+  for (const line of detail.needs) needs.append(el('li', null, line));
+  requirements.append(el('summary', null, 'What to build'), needs, el('p', null, detail.effort.why));
+  const link = el('a', 'slot-link', 'Add this piece with your own agent');
+  link.href = 'https://loopfunder.com/help-build/ramsey-atlas';
+  body.append(requirements,link);
+  card.append(image,body);
+  return card;
+}
+
+function renderCensus(tbody, rows) {
+  const shapes = ['Independent triple', 'One edge and an isolated vertex', 'Two-edge path', 'Triangle'];
+  const census = tripleCensus(rows);
+  tbody.replaceChildren(...census.map(({count,example}, i) => {
+    const row = el('tr');
+    const label = el('th',null,shapes[i]);
+    label.scope = 'row';
+    row.append(label, el('td',null,String(count)), el('td',null,example ? example.join(', ') : '—'));
+    return row;
+  }));
 }
 
 function renderBoundsTable(tbody, graphs) {
@@ -292,12 +342,25 @@ async function mount() {
     updateTheme();
   });
 
-  const { graphs, fallback } = await loadAtlas();
+  const { graphs, open, fallback } = await loadAtlas();
+  const filter = get('slot-tier');
+  function renderSlots() {
+    if (open === null) {
+      get('slots-count').textContent = 'Open-slot data is unavailable in this index.';
+      filter.disabled = true;
+      return;
+    }
+    const items = open.filter(item => filter.value === 'all' || item.detail.tier === filter.value);
+    get('slots-count').textContent = `${items.length} ${items.length === 1 ? 'open slot' : 'open slots'}`;
+    get('slot-list').replaceChildren(...items.map(slotCard));
+  }
+  filter.addEventListener('change', renderSlots);
+  renderSlots();
   get('atlas-message').hidden = !fallback;
   get('atlas-count').textContent = `${graphs.length} ${graphs.length === 1 ? 'verified witness graph' : 'verified witness graphs'}`;
   renderBoundsTable(boundsBody, graphs);
 
-  const featured = graphs[graphs.length - 1];
+  const featured = graphs.findLast(graph => graph.tier === 'showcase') ?? graphs.at(-1);
   get('empty').hidden = Boolean(featured);
   get('feature').hidden = !featured;
   if (featured) {
@@ -403,6 +466,7 @@ async function mount() {
     descGraph.textContent = describeGraph(current, parsed, false);
     descComp.textContent = describeGraph(current, parsed, true);
     matrixPre.textContent = current.rows.join('\n');
+    renderCensus(get('triple-body'), current.rows);
 
     renderDetailDiagrams();
     titleEl.focus();

@@ -9,6 +9,8 @@
 // --existing is the folder of graphs already merged (in CI, base/graphs).
 // --specs is the folder of work item files (in CI, base/desk/items).
 // Both are fixed base paths written in the workflow, never values from the PR.
+import { createHash } from 'node:crypto';
+import { degreeProfile, measureQuality, profileDistance } from './lib/quality.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -72,7 +74,7 @@ function checkText(name, value, max, required, errors) {
 // Validates an item's `spec` object. Returns null if valid, else a one-line reason.
 export function validateSpec(spec) {
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return 'missing or invalid item spec';
-  const keys = Object.keys(spec);
+  const keys = Object.keys(spec).filter(key => key !== 'quality');
   if (keys.length !== SPEC_KEYS.length || !SPEC_KEYS.every((k) => Object.hasOwn(spec, k))) {
     return `item spec must have exact keys ${SPEC_KEYS.join(', ')}`;
   }
@@ -87,6 +89,12 @@ export function validateSpec(spec) {
   }
   if (spec.n < Math.max(spec.s, spec.t)) {
     return `item spec n (${spec.n}) must be at least max(s, t) (${Math.max(spec.s, spec.t)})`;
+  }
+  if (Object.hasOwn(spec, 'quality')) {
+    const q = spec.quality;
+    const ceilings = { maxComponents: 30, minDegree: 29, minPaths: 27405, minSeparation: 28, minDistance: 900 };
+    if (!q || Object.keys(q).length !== Object.keys(ceilings).length || Object.entries(ceilings).some(([k, max]) =>
+        !Number.isInteger(q[k]) || q[k] < 1 || q[k] > max)) return 'invalid item quality thresholds';
   }
   return null;
 }
@@ -116,7 +124,18 @@ export function loadSpec(specsDir, itemId) {
   }
   const specErr = validateSpec(item.spec);
   if (specErr) throw new Error(`desk/items/${itemId}.json: ${specErr}`);
+  if (!item.spec.quality) throw new Error(`desk/items/${itemId}.json needs quality thresholds`);
   return item.spec;
+}
+
+// Only publication can request the old rule set, and only for exact recorded bytes.
+export function publicationSpec(specsDir, itemId, text) {
+  const spec = loadSpec(specsDir, itemId);
+  const legacy = JSON.parse(readFileSync(join(specsDir, '..', 'legacy.json'), 'utf8'));
+  const digest = createHash('sha256').update(text).digest('hex');
+  if (legacy[itemId] !== digest) return spec;
+  const { n, s, t } = spec;
+  return { n, s, t };
 }
 
 // Loads 1-WL colour-refinement fingerprints for every existing graph in `dir`,
@@ -132,7 +151,7 @@ export function loadExistingFingerprints(dir, specsDir, { skipName } = {}) {
       const { fp, compFp } = graphFingerprints(graph);
       const spec = specsDir ? loadSpec(specsDir, name.slice(0, -5)) : null;
       if (spec && spec.n !== graph.n) throw new Error('item spec vertex count differs from the graph');
-      out.push({ name, n: graph.n, s: spec?.s ?? null, t: spec?.t ?? null, fp, compFp });
+      out.push({ name, n: graph.n, s: spec?.s ?? null, t: spec?.t ?? null, fp, compFp, degrees: degreeProfile(graph), minDistance: spec?.quality.minDistance ?? 0 });
     } catch (error) {
       throw new Error(`could not verify base graph ${name} or its item spec; ask the maintainer to check the base data`, { cause: error });
     }
@@ -254,6 +273,31 @@ export function checkGraph(text, { expectedId, spec, existing, maxNodes = LIMITS
       if (compApplies && e.compFp === fp) {
         errors.push(`this graph matches the colour-refinement fingerprint of the complement of graphs/${safeText(e.name, 40)}; submit a structurally different witness`);
         break;
+      }
+    }
+  }
+
+  if (spec.quality) {
+    const { minDegree, minPaths, minSeparation, minDistance, maxComponents } = spec.quality;
+    const metrics = measureQuality(graph);
+    Object.assign(stats, metrics);
+    if (Math.max(metrics.components, metrics.complementComponents) > maxComponents) {
+      errors.push(`graph has ${metrics.components} components and its complement has ${metrics.complementComponents}; each needs at most ${maxComponents}`);
+    }
+    if (metrics.degree < minDegree) errors.push(`minimum degree across graph and complement is ${metrics.degree}; every vertex needs at least ${minDegree} in both`);
+    if (metrics.paths < minPaths) errors.push(`${metrics.paths} induced four-vertex paths; this slot needs at least ${minPaths}`);
+    if (metrics.separation < minSeparation) errors.push(`vertices ${metrics.closestPair.join(' and ')} differ at ${metrics.separation} other neighbors; every pair needs at least ${minSeparation}`);
+    const profile = degreeProfile(graph);
+    for (const neighbor of existing ?? []) {
+      const threshold = Math.max(minDistance, neighbor.minDistance ?? 0);
+      const distance = profileDistance(profile, neighbor.degrees);
+      if (distance < threshold) errors.push(`degree-profile distance ${distance} from graphs/${safeText(neighbor.name, 40)}; these slots need at least ${threshold}`);
+      const comparableComplement = neighbor.n === graph.n && (neighbor.s == null ||
+        (neighbor.t <= spec.s && neighbor.s <= spec.t) || (spec.t <= neighbor.s && spec.s <= neighbor.t));
+      if (comparableComplement) {
+        const complement = neighbor.degrees.map(d => neighbor.n - 1 - d).reverse();
+        const complementDistance = profileDistance(profile, complement);
+        if (complementDistance < threshold) errors.push(`degree-profile distance ${complementDistance} from complement of graphs/${safeText(neighbor.name, 40)}; these slots need at least ${threshold}`);
       }
     }
   }

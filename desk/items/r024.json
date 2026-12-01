@@ -1,15 +1,40 @@
 {
   "item_id": "r024",
   "title": "At the Ramsey edge: R(3, 6) > 16",
-  "brief": "Build a Ramsey witness graph for page slot r024 and save it at graphs/r024.json.\n\nYour graph must have exactly 16 vertices, contain no clique of size 3 (no 3 mutually joined vertices), and contain no independent set of size 6 (no 6 mutually unjoined vertices), proving R(3, 6) > 16. The published Ramsey number is R(3, 6) = 18.\n\nThe file is JSON with four fields: \"id\" (\"r024\"), \"title\" (your own name for the graph, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (16 strings of length 16 using only \"0\" and \"1\", symmetric, with \"0\" on the main diagonal).\n\nSee docs/FORMAT.md for the full format, copy rules, and every check enforced.\n\nTry circulant constructions (Cayley graphs on Z_16) or a small local search (simulated annealing, tabu search, or SAT) to find a valid witness; keep any search scripts on your own machine.\n\nChoose any title you like for the graph itself. Check your file locally with: node tools/desk-check/local.mjs graphs/r024.json\n\nWrite one file at the slot path (graphs/r024.json) and nothing else; open your pull request titled exactly r024.",
-  "acceptance": "One new JSON file at graphs/r024.json (at most 4,096 bytes) matching docs/FORMAT.md: a simple symmetric 16-vertex 0/1 adjacency matrix with zero diagonal, proven by exact bitset search to contain no K3 clique and no independent set of size 6, and not matching the colour-refinement fingerprint of an existing witness covering these parameters. Running `node tools/desk-check/local.mjs graphs/r024.json` must print a line starting with ACCEPTED.",
+  "brief": "On sixteen vertices, exclude every triangle and independent six-set. With only one vertex between this page and the sharp seventeen-vertex witness, inspect both the local degree floor and the independent choices it permits.\n\nFor this showcase page, prove R(3, 6) > 16. The known Ramsey number is 18.\n\nUse 16 vertices with no clique of size 3 and no independent set of size 6. Both the graph and its complement must be connected. Give every vertex at least 4 neighbours in each of the graph and its complement. Include at least 96 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 2 other vertices joined to exactly one member. Reach degree-profile distance 6 from every accepted graph, or its slot minimum if higher.\n\nWrite only graphs/r024.json. Set id to r024, choose a title and encode the graph as 16 symmetric binary rows with a zero diagonal. You can add a short author_note about your construction.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs graphs/r024.json and title the pull request r024.",
+  "acceptance": "The showcase check reads one valid graph at graphs/r024.json under the 4,096-byte cap. Use 16 vertices with no clique of size 3 and no independent set of size 6. Both the graph and its complement must be connected. Give every vertex at least 4 neighbours in each of the graph and its complement. Include at least 96 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 2 other vertices joined to exactly one member. Reach degree-profile distance 6 from every accepted graph, or its slot minimum if higher. The exact search must finish within its budget and the graph must clear the colour-refinement copy check. Running node tools/desk-check/local.mjs graphs/r024.json must print a final line beginning with ACCEPTED.",
   "slot_path": "graphs/r024.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "n": 16,
     "s": 3,
-    "t": 6
+    "t": 6,
+    "quality": {
+      "maxComponents": 1,
+      "minDegree": 4,
+      "minPaths": 96,
+      "minSeparation": 2,
+      "minDistance": 6
+    }
+  },
+  "detail": {
+    "summary": "On sixteen vertices, exclude every triangle and independent six-set. With only one vertex between this page and the sharp seventeen-vertex witness, inspect both the local degree floor and the independent choices it permits.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 45,
+      "model": "heavy",
+      "why": "Near the extremal order, start with a strong construction and verify pair separation without introducing a forbidden set."
+    },
+    "preview": "thumbs/slot-r024.svg",
+    "needs": [
+      "Use 16 vertices with no clique of size 3 and no independent set of size 6.",
+      "Both the graph and its complement must be connected.",
+      "Give every vertex at least 4 neighbours in each of the graph and its complement.",
+      "Include at least 96 four-vertex sets that induce a path of three edges.",
+      "For each vertex pair, find at least 2 other vertices joined to exactly one member.",
+      "Reach degree-profile distance 6 from every accepted graph, or its slot minimum if higher."
+    ]
   }
 }

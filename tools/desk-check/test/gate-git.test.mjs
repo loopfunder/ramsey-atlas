@@ -48,8 +48,9 @@ const GOOD_GRAPH = {
   ],
 };
 
-const R001_ITEM = { item_id: 'r001', spec: { n: 5, s: 3, t: 3 } };
-const R002_ITEM = { item_id: 'r002', spec: { n: 7, s: 3, t: 4 } };
+const starter = { maxComponents: 1, minDegree: 2, minPaths: 5, minSeparation: 1, minDistance: 4 };
+const R001_ITEM = { item_id: 'r001', spec: { n: 5, s: 3, t: 3, quality: starter } };
+const R002_ITEM = { item_id: 'r002', spec: { n: 7, s: 3, t: 4, quality: { ...starter, minPaths: 8 } } };
 
 function makeRepo(prChange, proj = project) {
   const root = mkdtempSync(join(tmpdir(), 'desk-gate-'));
@@ -314,7 +315,7 @@ test('real git: a vertex-relabelled copy of a merged graph passes the gate but f
     const { graph, final } = runRest(ctx, r.status, {
       existing: { 'r001.json': JSON.stringify(original) },
       specs: {
-        'r001.json': JSON.stringify({ item_id: 'r001', spec: { n: 7, s: 3, t: 4 } }),
+        'r001.json': JSON.stringify({ item_id: 'r001', spec: { n: 7, s: 3, t: 4, quality: { ...starter, minPaths: 8 } } }),
         'r002.json': JSON.stringify(R002_ITEM),
       },
     });

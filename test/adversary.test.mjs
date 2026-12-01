@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync, copyFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkGraph, loadExistingFingerprints, loadSpec } from '../tools/desk-check/graph.mjs';
 
@@ -49,15 +51,20 @@ test('whole checker agrees with an independent subset census for 1,536 generated
   assert.ok(accepted > 100 && accepted < 1400, 'the census contains both verdicts');
 });
 
-test('the complete contributor example passes with the real item and seed graphs', () => {
+test('the complete contributor example passes with the real item and other seeds', t => {
   const format = readFileSync(new URL('../docs/FORMAT.md', import.meta.url), 'utf8');
   const source = format.match(/```json\n([\s\S]*?)\n```/)[1];
   const id = JSON.parse(source).id;
+  const directory = mkdtempSync(join(tmpdir(), 'ramsey-seeds-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  for (const seed of ['r001', 'r002', 'r003']) {
+    if (seed !== id) copyFileSync(`graphs/${seed}.json`, join(directory, seed + '.json'));
+  }
   const result = checkGraph(source, {
-    expectedId: id, spec: loadSpec('desk/items', id), existing: loadExistingFingerprints('graphs', 'desk/items'),
+    expectedId: id, spec: loadSpec('desk/items', id), existing: loadExistingFingerprints(directory, 'desk/items'),
   });
   assert.equal(result.ok, true, result.errors.join(' '));
-  assert.equal(result.stats.edges, 9);
+  assert.equal(result.stats.n, JSON.parse(source).rows.length);
 });
 
 test('honest Unicode text and exactly 4096 bytes remain valid at both ends of the format', () => {

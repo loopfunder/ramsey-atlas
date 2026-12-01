@@ -23,7 +23,8 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkGraph, loadSpec } from '../desk-check/graph.mjs';
+import { makeThumbs } from '../make-thumbs.mjs';
+import { checkGraph, publicationSpec } from '../desk-check/graph.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export { handleFrom, parseLog } from './history.mjs';
@@ -32,7 +33,8 @@ export function authorFrom(record) {
 }
 
 // entries: [{ file: 'r001.json', text, spec, email, name, message }] -> { index, skipped }
-export function buildGraphsIndex(entries) {
+export function buildGraphsIndex(entries, items = [], seedIds = []) {
+  const byId = new Map(items.map(item => [item.item_id, item]));
   const graphs = [];
   const skipped = [];
   for (const e of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
@@ -46,6 +48,7 @@ export function buildGraphsIndex(entries) {
       const data = JSON.parse(e.text);
       graphs.push({
         id,
+        ...(byId.has(id) && {tier: byId.get(id).detail.tier}),
         title: data.title,
         author_note: data.author_note ?? '',
         author: authorFrom(e) ?? 'unknown',
@@ -62,7 +65,9 @@ export function buildGraphsIndex(entries) {
       skipped.push({ file: e.file, reason: err?.message ?? 'failed to process graph' });
     }
   }
-  return { index: { version: 1, generated_by: 'tools/registry/build-graphs-index.mjs', graphs }, skipped };
+  const filled = new Set([...seedIds, ...graphs.map(graph => graph.id)]);
+  const open = items.filter(item => !filled.has(item.item_id));
+  return { index: { version: 1, generated_by: 'tools/registry/build-graphs-index.mjs', graphs, open }, skipped };
 }
 
 export function serialize(index) {
@@ -79,14 +84,15 @@ export function main() {
   const files = readdirSync(dir).filter((f) => /^r[0-9]{3}\.json$/.test(f));
   const entries = files.map((file) => {
     const id = file.replace(/\.json$/, '');
-    let spec = null;
-    try {
-      spec = loadSpec(specsDir, id);
-    } catch {}
-    return { file, text: readFileSync(join(dir, file), 'utf8'), spec, ...addedBy(file) };
+    const text = readFileSync(join(dir, file), 'utf8');
+    return { file, text, spec: publicationSpec(specsDir, id, text), ...addedBy(file) };
   });
-  const { index, skipped } = buildGraphsIndex(entries);
-  for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
+  const items = readdirSync(specsDir).filter(f => /^r[0-9]{3}\.json$/.test(f)).sort()
+    .map(f => JSON.parse(readFileSync(join(specsDir, f), 'utf8')));
+  const { seedIds } = JSON.parse(readFileSync(join(ROOT, 'desk/kit.json'), 'utf8'));
+  const { index, skipped } = buildGraphsIndex(entries, items, seedIds);
+  if (skipped.length) throw new Error(`could not publish ${skipped[0].file}: ${skipped[0].reason}`);
+  makeThumbs(ROOT, { check: process.argv.includes('--check') });
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

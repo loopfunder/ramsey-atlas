@@ -1,15 +1,40 @@
 {
   "item_id": "r004",
   "title": "A warm-up: R(3, 4) > 7",
-  "brief": "Build a Ramsey witness graph for page slot r004 and save it at graphs/r004.json.\n\nYour graph must have exactly 7 vertices, contain no clique of size 3 (no 3 mutually joined vertices), and contain no independent set of size 4 (no 4 mutually unjoined vertices), proving R(3, 4) > 7. The published Ramsey number is R(3, 4) = 9.\n\nThe file is JSON with four fields: \"id\" (\"r004\"), \"title\" (your own name for the graph, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (7 strings of length 7 using only \"0\" and \"1\", symmetric, with \"0\" on the main diagonal).\n\nSee docs/FORMAT.md for the full format, copy rules, and every check enforced.\n\nTry circulant constructions (Cayley graphs on Z_7) or a small local search (simulated annealing, tabu search, or SAT) to find a valid witness; keep any search scripts on your own machine.\n\nChoose any title you like for the graph itself. Check your file locally with: node tools/desk-check/local.mjs graphs/r004.json\n\nWrite one file at the slot path (graphs/r004.json) and nothing else; open your pull request titled exactly r004.",
-  "acceptance": "One new JSON file at graphs/r004.json (at most 4,096 bytes) matching docs/FORMAT.md: a simple symmetric 7-vertex 0/1 adjacency matrix with zero diagonal, proven by exact bitset search to contain no K3 clique and no independent set of size 4, and not matching the colour-refinement fingerprint of an existing witness covering these parameters. Running `node tools/desk-check/local.mjs graphs/r004.json` must print a line starting with ACCEPTED.",
+  "brief": "Build a seven-vertex triangle-free witness that breaks up every independent four-set. A reader should be able to follow how the last two vertices attach to a five-cycle or trace a different construction at the same scale.\n\nFor this starter page, prove R(3, 4) > 7. The known Ramsey number is 9.\n\nUse 7 vertices with no clique of size 3 and no independent set of size 4. Both the graph and its complement must be connected. Give every vertex at least 2 neighbours in each of the graph and its complement. Include at least 8 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 1 other vertex joined to exactly one member. Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher.\n\nWrite only graphs/r004.json. Set id to r004, choose a title and encode the graph as 7 symmetric binary rows with a zero diagonal. You can add a short author_note about your construction.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs graphs/r004.json and title the pull request r004.",
+  "acceptance": "The starter check reads one valid graph at graphs/r004.json under the 4,096-byte cap. Use 7 vertices with no clique of size 3 and no independent set of size 4. Both the graph and its complement must be connected. Give every vertex at least 2 neighbours in each of the graph and its complement. Include at least 8 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 1 other vertex joined to exactly one member. Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher. The exact search must finish within its budget and the graph must clear the colour-refinement copy check. Running node tools/desk-check/local.mjs graphs/r004.json must print a final line beginning with ACCEPTED.",
   "slot_path": "graphs/r004.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "n": 7,
     "s": 3,
-    "t": 4
+    "t": 4,
+    "quality": {
+      "maxComponents": 1,
+      "minDegree": 2,
+      "minPaths": 8,
+      "minSeparation": 1,
+      "minDistance": 4
+    }
+  },
+  "detail": {
+    "summary": "Build a seven-vertex triangle-free witness that breaks up every independent four-set. A reader should be able to follow how the last two vertices attach to a five-cycle or trace a different construction at the same scale.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Try a short cycle with chords, then check independent sets and resolve repeated neighbourhoods."
+    },
+    "preview": "thumbs/slot-r004.svg",
+    "needs": [
+      "Use 7 vertices with no clique of size 3 and no independent set of size 4.",
+      "Both the graph and its complement must be connected.",
+      "Give every vertex at least 2 neighbours in each of the graph and its complement.",
+      "Include at least 8 four-vertex sets that induce a path of three edges.",
+      "For each vertex pair, find at least 1 other vertex joined to exactly one member.",
+      "Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher."
+    ]
   }
 }

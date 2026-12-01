@@ -11,8 +11,8 @@ import { KNOWN_RAMSEY } from '../lib/ramsey.mjs';
 import { buildAllItems } from '../make-items.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec'].sort();
-const SPEC_KEYS = ['n', 's', 't'].sort();
+const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec', 'detail'].sort();
+const SPEC_KEYS = ['n', 's', 't', 'quality'].sort();
 const WORDS_KEYS = ['slug', 'title', 'summary', 'item_one', 'item_many', 'built_one', 'built_many', 'whole_name', 'site_label'].sort();
 const WORD_RE = /^[A-Za-z0-9 -]+$/;
 
@@ -76,10 +76,35 @@ for (const { file, item } of items) {
       assert.notEqual(dep, item.item_id);
     }
 
+    const { detail } = item;
+    assert.deepEqual(Object.keys(detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.ok(['starter', 'standard', 'showcase'].includes(detail.tier));
+    assert.ok(typeof detail.summary === 'string' && detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.equal(detail.preview, `thumbs/slot-${item.item_id}.svg`);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length > 0 && detail.effort.why.length <= 200);
+    assert.ok(Array.isArray(detail.needs) && detail.needs.length >= 1 && detail.needs.length <= 8);
+    for (const need of detail.needs) {
+      assert.ok(typeof need === 'string' && need.length > 0 && need.length <= 120);
+      assert.ok(item.brief.includes(need) && item.acceptance.includes(need));
+    }
+    assert.deepEqual(Object.keys(item.spec.quality).sort(), ['maxComponents', 'minDegree', 'minDistance', 'minPaths', 'minSeparation']);
+    for (const limit of Object.values(item.spec.quality)) assert.ok(Number.isInteger(limit) && limit > 0);
+
     // Validate item.spec against published small Ramsey numbers
     assert.ok(item.spec && typeof item.spec === 'object' && !Array.isArray(item.spec));
     assert.deepEqual(Object.keys(item.spec).sort(), SPEC_KEYS);
     const { n, s, t } = item.spec;
+    const floors = {
+      starter: [1, 2, n === 5 ? 5 : n + 1, 1, 4],
+      standard: [3, 3, 32, 1, 4],
+      showcase: [6, 4, 96, 2, 6],
+    };
+    const { maxComponents, minDegree, minPaths, minSeparation, minDistance } = item.spec.quality;
+    assert.equal(maxComponents, 1);
+    assert.deepEqual([item.points, minDegree, minPaths, minSeparation, minDistance], floors[detail.tier]);
     assert.ok(Number.isInteger(n) && Number.isInteger(s) && Number.isInteger(t));
     const bound = KNOWN_RAMSEY[`${s},${t}`];
     assert.ok(bound !== undefined, `${file}: (${s}, ${t}) must be in published Ramsey table`);
@@ -87,12 +112,12 @@ for (const { file, item } of items) {
   });
 }
 
-test('open items r004 to r033 form three tiers of ten (10, 20, 30 points) with monotonic difficulty', () => {
+test('open items r004 to r033 form three tiers of ten (1, 3, 6 points) with monotonic difficulty', () => {
   const byId = new Map(items.map((i) => [i.item.item_id, i.item]));
   const tiers = [
-    [4, 13, 10, /^A warm-up:/],
-    [14, 23, 20, /^Closer to the bound:/],
-    [24, 33, 30, /^At the Ramsey edge:/],
+    [4, 13, 1, /^A warm-up:/],
+    [14, 23, 3, /^Closer to the bound:/],
+    [24, 33, 6, /^At the Ramsey edge:/],
   ];
   for (const [start, end, points, titleRe] of tiers) {
     for (let num = start; num <= end; num++) {

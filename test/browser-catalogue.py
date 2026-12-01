@@ -10,7 +10,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-entries = json.loads((root / 'graphs/index.json').read_text())['graphs']
+index = json.loads((root / 'graphs/index.json').read_text())
+entries = index['graphs']
+open_items = index['open']
 with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=root)) as server, sync_playwright() as runner:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/'
@@ -28,9 +30,20 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
         assert plate.locator('.edge--comp').count() > 0 and before > 0
         page.get_by_role('button', name='Flip diagram').click()
         assert len(entries) == page.locator('.graph-card').count()
+        for tier in ('all', 'starter', 'standard', 'showcase'):
+            page.locator('#slot-tier').select_option(tier)
+            wanted = [i for i in open_items if tier == 'all' or i['detail']['tier'] == tier]
+            assert page.locator('.slot-card').count() == len(wanted)
+            for i, item in enumerate(wanted):
+                card = page.locator('.slot-card').nth(i)
+                detail = item['detail']
+                assert detail['summary'] in card.inner_text()
+                assert f"{detail['effort']['minutes']} min" in card.inner_text()
+                assert card.locator('img').get_attribute('src') == './' + detail['preview']
+                assert card.locator('.slot-link').get_attribute('href') == 'https://loopfunder.com/help-build/ramsey-atlas'
         for entry in entries:
             card = page.locator('.graph-card').filter(has=page.locator(f'[href="#{entry["id"]}"]'))
-            assert entry['title'] in card.inner_text() and entry['author'].lstrip('~') in card.inner_text()
+            assert entry['title'] in card.inner_text() and entry['author'] in card.inner_text()
             card.get_by_role('button', name='Copy link').click()
             assert page.evaluate('navigator.clipboard.readText()') == url + '#' + entry['id']
         assert page.evaluate('document.documentElement.scrollWidth === innerWidth')

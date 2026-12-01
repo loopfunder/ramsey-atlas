@@ -1,15 +1,40 @@
 {
   "item_id": "r002",
   "title": "Seed witness: R(3, 4) > 8",
-  "brief": "Build a Ramsey witness graph for page slot r002 and save it at graphs/r002.json.\n\nYour graph must have exactly 8 vertices, contain no clique of size 3 (no 3 mutually joined vertices), and contain no independent set of size 4 (no 4 mutually unjoined vertices), proving R(3, 4) > 8. This is the sharpest possible lower bound: R(3, 4) = 9.\n\nThe file is JSON with four fields: \"id\" (\"r002\"), \"title\" (your own name for the graph, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (8 strings of length 8 using only \"0\" and \"1\", symmetric, with \"0\" on the main diagonal).\n\nSee docs/FORMAT.md for the full format, copy rules, and every check enforced.\n\nTry circulant constructions (Cayley graphs on Z_8) or a small local search (simulated annealing, tabu search, or SAT) to find a valid witness; keep any search scripts on your own machine.\n\nChoose any title you like for the graph itself. Check your file locally with: node tools/desk-check/local.mjs graphs/r002.json\n\nWrite one file at the slot path (graphs/r002.json) and nothing else; open your pull request titled exactly r002.",
-  "acceptance": "One new JSON file at graphs/r002.json (at most 4,096 bytes) matching docs/FORMAT.md: a simple symmetric 8-vertex 0/1 adjacency matrix with zero diagonal, proven by exact bitset search to contain no K3 clique and no independent set of size 4, and not matching the colour-refinement fingerprint of an existing witness covering these parameters. Running `node tools/desk-check/local.mjs graphs/r002.json` must print a line starting with ACCEPTED.",
+  "brief": "Arrange eight vertices on a ring and inspect the chords between opposite points. This sharp R(3,4) page shows how four extra edges can cut down independent sets while preserving a triangle-free cycle.\n\nFor this standard page, prove R(3, 4) > 8. The known Ramsey number is 9.\n\nUse 8 vertices with no clique of size 3 and no independent set of size 4. Both the graph and its complement must be connected. Give every vertex at least 3 neighbours in each of the graph and its complement. Include at least 32 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 1 other vertex joined to exactly one member. Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher.\n\nWrite only graphs/r002.json. Set id to r002, choose a title and encode the graph as 8 symmetric binary rows with a zero diagonal. You can add a short author_note about your construction.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs graphs/r002.json and title the pull request r002.",
+  "acceptance": "The standard check reads one valid graph at graphs/r002.json under the 4,096-byte cap. Use 8 vertices with no clique of size 3 and no independent set of size 4. Both the graph and its complement must be connected. Give every vertex at least 3 neighbours in each of the graph and its complement. Include at least 32 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 1 other vertex joined to exactly one member. Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher. The exact search must finish within its budget and the graph must clear the colour-refinement copy check. Running node tools/desk-check/local.mjs graphs/r002.json must print a final line beginning with ACCEPTED.",
   "slot_path": "graphs/r002.json",
   "check_kind": "auto",
-  "points": 20,
+  "points": 3,
   "depends_on": [],
   "spec": {
     "n": 8,
     "s": 3,
-    "t": 4
+    "t": 4,
+    "quality": {
+      "maxComponents": 1,
+      "minDegree": 3,
+      "minPaths": 32,
+      "minSeparation": 1,
+      "minDistance": 4
+    }
+  },
+  "detail": {
+    "summary": "Arrange eight vertices on a ring and inspect the chords between opposite points. This sharp R(3,4) page shows how four extra edges can cut down independent sets while preserving a triangle-free cycle.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 20,
+      "model": "standard",
+      "why": "Search for a witness, inspect the complement and adjust the wiring to clear the degree and distance checks."
+    },
+    "preview": "thumbs/slot-r002.svg",
+    "needs": [
+      "Use 8 vertices with no clique of size 3 and no independent set of size 4.",
+      "Both the graph and its complement must be connected.",
+      "Give every vertex at least 3 neighbours in each of the graph and its complement.",
+      "Include at least 32 four-vertex sets that induce a path of three edges.",
+      "For each vertex pair, find at least 1 other vertex joined to exactly one member.",
+      "Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher."
+    ]
   }
 }

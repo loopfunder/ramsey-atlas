@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 108" role="img">
+<title>r010 · starter path study, target R(4,4) greater than 11</title>
+<rect width="200" height="108" fill="#f1f0e4"/>
+<circle cx="55" cy="55" r="41" fill="none" stroke="#a9b5a2" stroke-dasharray="1 3"/>
+<path d="M55 14L14.42 60.83M24.01 81.85L14.42 60.83M24.01 81.85L32.83 20.51M77.17 20.51L43.45 94.34M95.58 60.83L43.45 94.34M95.58 60.83L85.99 81.85" fill="none" stroke="#7b8878" stroke-width="1.3" stroke-dasharray="3 2"/>
+<g fill="#ead9a6" stroke="#254636" stroke-width="1.2"><circle cx="55" cy="14" r="2.4"/><circle cx="77.17" cy="20.51" r="2.4"/><circle cx="92.29" cy="37.97" r="2.4"/><circle cx="95.58" cy="60.83" r="2.4"/><circle cx="85.99" cy="81.85" r="2.4"/><circle cx="66.55" cy="94.34" r="2.4"/><circle cx="43.45" cy="94.34" r="2.4"/><circle cx="24.01" cy="81.85" r="2.4"/><circle cx="14.42" cy="60.83" r="2.4"/><circle cx="17.71" cy="37.97" r="2.4"/><circle cx="32.83" cy="20.51" r="2.4"/></g>
+<g fill="#264638" font-family="monospace"><text x="115" y="38" font-size="14">R(4,4)</text>
+  <path d="M115 54h68" stroke="#c4c9ba" stroke-width="4"/><path d="M115 54h44.00" stroke="#986129" stroke-width="4"/>
+  <text x="115" y="71" font-size="11">11 of 17</text>
+<text x="150" y="90" text-anchor="middle" font-size="10">r010 · starter</text></g></svg>

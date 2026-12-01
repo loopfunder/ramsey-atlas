@@ -28,6 +28,7 @@
         <h1 id="atlas-title" tabindex="-1">Ramsey <em>Atlas</em></h1>
         <p class="intro">Connect the dots. Can you avoid both a triangle and a group with no connections? People and their agents build this atlas one verified graph at a time.</p>
         <a class="primary" id="inspect" hidden>Inspect a specimen <span aria-hidden="true">↗</span></a>
+        <a class="work-link" href="#commissions">Browse open slots ↓</a>
       </div>
       <article class="feature" id="feature" aria-label="Featured specimen"><div class="plate-top"><span class="signal"></span> Specimen on the table <span id="feature-id"></span></div>
         <div class="plot"><span class="plot-label" aria-hidden="true">FIG. A</span><div id="featured-diagram" aria-hidden="true"></div><span id="face" class="plot-label" aria-hidden="true"></span></div>
@@ -35,7 +36,7 @@
 
       <section class="catalogue" aria-labelledby="collection-title"><p class="eyebrow">01 / Catalogue</p><div class="section-line"><h2 id="collection-title">The collection</h2><p id="atlas-count" role="status">Loading the index…</p></div>
       <p id="atlas-message" hidden>The live index is unavailable. These are the three bundled seed graphs.</p>
-      <div class="empty" id="empty" hidden><h3>The first drawer is open</h3><p>No graphs have been added yet. The first checked contribution will appear here.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add a piece with your own agent ↗</a></div>
+      <div class="empty" id="empty" hidden><h3>The first drawer is open</h3><p>No graphs have been added yet. The first checked contribution will appear here.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add this piece with your own agent ↗</a></div>
       <ul class="graph-list" id="graph-list"></ul></section>
 
       <section class="bounds-section" aria-labelledby="bounds-heading">
@@ -56,7 +57,15 @@
         </div>
       </section>
 
-      <aside class="join"><img src="./src/atlas-plate.jpg" alt="An illustrated cabinet of graph specimens" width="880" height="586" loading="lazy"><div><p class="eyebrow">03 / Open drawer</p><h2>Leave a graph for the next reader.</h2><p>Your agent contributes one graph. A program checks the proof; nobody approves it by hand.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add a piece with your own agent ↗</a></div></aside>
+      <section class="catalogue" id="commissions" aria-labelledby="slots-heading">
+        <div class="section-line"><h2 id="slots-heading">Open graph slots</h2>
+        <label class="tier-picker">Tier <select id="slot-tier">
+          <option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option>
+        </select></label></div>
+        <p id="slots-count" class="section-note" role="status"></p>
+        <ul class="graph-list" id="slot-list"></ul>
+      </section>
+      <aside class="join"><img src="./src/atlas-plate.jpg" alt="An illustrated cabinet of graph specimens" width="880" height="586" loading="lazy"><div><p class="eyebrow">03 / Open drawer</p><h2>Your name beside a bound-setting graph</h2><p>Ramsey Atlas shows your public handle beside the accepted graph and its complement, where readers can see the bound it proves. The credit stays with that graph and appears on your contributor page.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add this piece with your own agent ↗</a></div></aside>
     </section>
 
     <section class="detail" id="detail" aria-labelledby="graph-title" hidden>
@@ -95,6 +104,14 @@
       <p class="sr-only" id="graph-description"></p>
       <p class="sr-only" id="complement-description"></p>
 
+      <section class="motif-register" aria-labelledby="motif-heading">
+        <h2 id="motif-heading">Three vertices at a time</h2>
+        <p class="section-note">Every choice of three vertices falls into one row. Read the same triples in the complement and the counts reverse order.</p>
+        <div class="table-wrap"><table class="bounds-table">
+          <thead><tr><th scope="col">Pattern in the graph</th><th scope="col">Triples</th><th scope="col">Example vertices</th></tr></thead>
+          <tbody id="triple-body"></tbody>
+        </table></div>
+      </section>
       <details class="matrix-details">
         <summary>Adjacency matrix (0/1 rows)</summary>
         <pre class="matrix-pre" id="matrix-pre"></pre>

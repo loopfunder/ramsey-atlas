@@ -109,3 +109,19 @@ export function describeGraph(entry, parsed, isComplement = false) {
   );
   return `${name}. ${entry.n} vertices arranged on a circle, ${edgeCount} edges, ${degSummary}, with ${forbid}. ${proofText(entry)} ${vertexLines.join(' ')}`;
 }
+
+// Count the four induced graphs on three vertices. At 30 vertices this visits
+// 4,060 triples; one real example per occupied class fits on the reading desk.
+export function tripleCensus(rows) {
+  const classes = Array.from({length: 4}, () => ({ count: 0, example: null }));
+  for (let a = 0; a < rows.length; a++) {
+    for (let b = a + 1; b < rows.length; b++) {
+      for (let c = b + 1; c < rows.length; c++) {
+        const motif = classes[Number(rows[a][b]) + Number(rows[a][c]) + Number(rows[b][c])];
+        motif.count++;
+        motif.example ??= [a,b,c];
+      }
+    }
+  }
+  return classes;
+}

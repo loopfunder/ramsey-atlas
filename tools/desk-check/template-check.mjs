@@ -3,13 +3,13 @@
 // Copies are compared with the graphs/ folder and specs are read from
 // desk/items/ of the checkout it runs in, leaving out the slot being checked.
 import { join, basename } from 'node:path';
-import { checkGraph, loadSpec, loadExistingFingerprints, statsSummary } from './graph.mjs';
+import { checkGraph, publicationSpec, loadSpec, loadExistingFingerprints, statsSummary } from './graph.mjs';
 
-export async function runTemplateCheck({ text, itemId, path, root }) {
+export async function runTemplateCheck({ text, itemId, path, root, publishing = false }) {
   const specsDir = join(root, 'desk', 'items');
   let spec, existing;
   try {
-    spec = loadSpec(specsDir, itemId);
+    spec = publishing ? publicationSpec(specsDir, itemId, text) : loadSpec(specsDir, itemId);
     existing = loadExistingFingerprints(join(root, 'graphs'), specsDir, { skipName: basename(path) });
   } catch (e) {
     return { stage: 'graph', accepted: false, item_id: itemId, reason: e.message };

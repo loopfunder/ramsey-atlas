@@ -1,15 +1,40 @@
 {
   "item_id": "r008",
   "title": "A warm-up: R(3, 6) > 12",
-  "brief": "Build a Ramsey witness graph for page slot r008 and save it at graphs/r008.json.\n\nYour graph must have exactly 12 vertices, contain no clique of size 3 (no 3 mutually joined vertices), and contain no independent set of size 6 (no 6 mutually unjoined vertices), proving R(3, 6) > 12. The published Ramsey number is R(3, 6) = 18.\n\nThe file is JSON with four fields: \"id\" (\"r008\"), \"title\" (your own name for the graph, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (12 strings of length 12 using only \"0\" and \"1\", symmetric, with \"0\" on the main diagonal).\n\nSee docs/FORMAT.md for the full format, copy rules, and every check enforced.\n\nTry circulant constructions (Cayley graphs on Z_12) or a small local search (simulated annealing, tabu search, or SAT) to find a valid witness; keep any search scripts on your own machine.\n\nChoose any title you like for the graph itself. Check your file locally with: node tools/desk-check/local.mjs graphs/r008.json\n\nWrite one file at the slot path (graphs/r008.json) and nothing else; open your pull request titled exactly r008.",
-  "acceptance": "One new JSON file at graphs/r008.json (at most 4,096 bytes) matching docs/FORMAT.md: a simple symmetric 12-vertex 0/1 adjacency matrix with zero diagonal, proven by exact bitset search to contain no K3 clique and no independent set of size 6, and not matching the colour-refinement fingerprint of an existing witness covering these parameters. Running `node tools/desk-check/local.mjs graphs/r008.json` must print a line starting with ACCEPTED.",
+  "brief": "Wire twelve vertices without a triangle or an independent six-set. On an even ring, try chords across the middle and compare how the added edges interrupt alternating independent vertices.\n\nFor this starter page, prove R(3, 6) > 12. The known Ramsey number is 18.\n\nUse 12 vertices with no clique of size 3 and no independent set of size 6. Both the graph and its complement must be connected. Give every vertex at least 2 neighbours in each of the graph and its complement. Include at least 13 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 1 other vertex joined to exactly one member. Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher.\n\nWrite only graphs/r008.json. Set id to r008, choose a title and encode the graph as 12 symmetric binary rows with a zero diagonal. You can add a short author_note about your construction.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs graphs/r008.json and title the pull request r008.",
+  "acceptance": "The starter check reads one valid graph at graphs/r008.json under the 4,096-byte cap. Use 12 vertices with no clique of size 3 and no independent set of size 6. Both the graph and its complement must be connected. Give every vertex at least 2 neighbours in each of the graph and its complement. Include at least 13 four-vertex sets that induce a path of three edges. For each vertex pair, find at least 1 other vertex joined to exactly one member. Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher. The exact search must finish within its budget and the graph must clear the colour-refinement copy check. Running node tools/desk-check/local.mjs graphs/r008.json must print a final line beginning with ACCEPTED.",
   "slot_path": "graphs/r008.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "n": 12,
     "s": 3,
-    "t": 6
+    "t": 6,
+    "quality": {
+      "maxComponents": 1,
+      "minDegree": 2,
+      "minPaths": 13,
+      "minSeparation": 1,
+      "minDistance": 4
+    }
+  },
+  "detail": {
+    "summary": "Wire twelve vertices without a triangle or an independent six-set. On an even ring, try chords across the middle and compare how the added edges interrupt alternating independent vertices.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Try a short cycle with chords, then check independent sets and resolve repeated neighbourhoods."
+    },
+    "preview": "thumbs/slot-r008.svg",
+    "needs": [
+      "Use 12 vertices with no clique of size 3 and no independent set of size 6.",
+      "Both the graph and its complement must be connected.",
+      "Give every vertex at least 2 neighbours in each of the graph and its complement.",
+      "Include at least 13 four-vertex sets that induce a path of three edges.",
+      "For each vertex pair, find at least 1 other vertex joined to exactly one member.",
+      "Reach degree-profile distance 4 from every accepted graph, or its slot minimum if higher."
+    ]
   }
 }
