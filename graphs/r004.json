@@ -1,0 +1,14 @@
+{
+  "id": "r004",
+  "title": "Witness for R(3, 4) > 7",
+  "author_note": "Verified constructive witness proving R(3, 4) > 7.",
+  "rows": [
+    "0100100",
+    "1010010",
+    "0101001",
+    "0010100",
+    "1001010",
+    "0100101",
+    "0010010"
+  ]
+}
