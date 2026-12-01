@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "graphs",
+  "index": "graphs/index.json",
+  "checker": "graph.mjs",
+  "stage": "graph",
+  "registry": "build-graphs-index.mjs",
+  "seedIds": [
+    "r001",
+    "r002",
+    "r003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "graphs",
+    "LICENSE",
+    "LICENSE-GRAPHS",
+    "NOTICE"
+  ]
+}
