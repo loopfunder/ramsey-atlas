@@ -1,0 +1,33 @@
+{
+  "slug": "ramsey-atlas",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (graphs)",
+  "slots": [
+    {
+      "pattern": "^graphs/(?<item>r(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120))\\.json$",
+      "item_id": "{item}",
+      "max_bytes": 4096,
+      "description": "One Ramsey witness graph of the atlas, graphs/r001.json to graphs/r120.json. Format: docs/FORMAT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "index.html",
+    "graphs/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-GRAPHS",
+    "NOTICE",
+    ".gitignore"
+  ]
+}

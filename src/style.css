@@ -1,0 +1,487 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f3ea;
+  --paper-alt: #efeae0;
+  --ink: #111111;
+  --crimson: #b8332a;
+  --cobalt: #1e4ea8;
+  --accent: #d9822b;
+  --rule: rgb(17 17 17 / 22%);
+  --gutter: clamp(1rem, 4.5vw, 3rem);
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.site-header,
+main {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-header {
+  padding-top: clamp(1.5rem, 6vw, 3.75rem);
+}
+
+.site-header h1 {
+  width: fit-content;
+  margin: 0;
+  font-size: clamp(2.4rem, 8vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+
+.intro {
+  max-width: 58ch;
+  margin: 1rem 0 1.75rem;
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+}
+
+.section-heading {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.bounds-section {
+  margin-bottom: 1.75rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: var(--paper-alt);
+}
+
+.bounds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.bounds-table th,
+.bounds-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bounds-table tbody tr:last-child th,
+.bounds-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.bound-link {
+  font-weight: 700;
+}
+
+.sharp-tag {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.atlas-count {
+  margin: 0;
+  padding-block: 0.75rem;
+  border-top: 2px solid var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#atlas-message {
+  margin: 0 0 1rem;
+}
+
+.graph-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graph-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.graph-link {
+  display: block;
+  text-decoration: none;
+}
+
+.graph-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.graph-link:focus-visible {
+  outline: none;
+}
+
+.graph-link:focus-visible::after {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.graph-link:hover .card-title,
+.graph-link:focus-visible .card-title {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.16em;
+}
+
+.preview {
+  display: grid;
+  padding: 0.75rem;
+  place-items: center;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-alt);
+}
+
+.circle-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.circle-svg--preview {
+  max-width: 11rem;
+}
+
+.circle-svg--detail {
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.guide-ring {
+  fill: none;
+  stroke: rgb(17 17 17 / 14%);
+  stroke-width: 1;
+}
+
+.edge {
+  stroke-linecap: round;
+  transition: opacity 120ms ease;
+}
+
+.edge--graph {
+  stroke: var(--crimson);
+  stroke-width: 1.5;
+  opacity: 0.78;
+}
+
+.edge--comp {
+  stroke: var(--cobalt);
+  stroke-width: 1.3;
+  opacity: 0.62;
+}
+
+.circle-svg--preview .edge--graph {
+  stroke-width: 1.4;
+}
+
+.edge--active {
+  stroke-width: 2.8;
+  opacity: 1;
+}
+
+.edge--dim {
+  opacity: 0.11;
+}
+
+.vertex {
+  cursor: pointer;
+}
+
+.vertex:focus-visible {
+  outline: none;
+}
+
+.vertex:focus-visible .vertex-dot {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.vertex-dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+
+.vertex--selected .vertex-dot {
+  fill: var(--ink);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.vertex--neighbor .vertex-dot {
+  fill: var(--accent);
+  stroke: var(--ink);
+}
+
+.vertex-label {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+
+.card-summary {
+  padding: 0.8rem 0.9rem 0.45rem;
+}
+
+.card-bound {
+  margin: 0 0 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--crimson);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.card-stats {
+  margin: 0.35rem 0 0;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.byline {
+  margin: 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.card-author {
+  padding: 0 0.9rem 0.8rem;
+}
+
+.card-author a {
+  position: relative;
+}
+
+.atlas-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.4rem;
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  padding-block: 0.85rem 1.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+
+.detail {
+  margin-top: clamp(1rem, 3vw, 1.75rem);
+  padding: clamp(1rem, 3vw, 1.75rem) 0 2.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.detail-header {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.bound-pill {
+  display: inline-block;
+  margin: 0 0 0.45rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-header h2 {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 0.35rem;
+  font-size: clamp(1.5rem, 4.8vw, 2.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.graph-note {
+  max-width: 60ch;
+  margin: 0.5rem auto 0;
+  white-space: pre-line;
+}
+
+.proof-statement {
+  max-width: 64ch;
+  margin: 0.75rem auto 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-alt);
+  font-weight: 600;
+}
+
+.stats-bar {
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-controls,
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem auto 0;
+}
+
+.vertex-inspector {
+  max-width: 66ch;
+  margin: 0.85rem auto 0;
+  text-align: center;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.diagrams--combined {
+  grid-template-columns: minmax(0, 32rem);
+  justify-content: center;
+}
+
+@media (max-width: 44rem) {
+  .diagrams {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diagram-panel {
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-alt);
+}
+
+.diagram-caption {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.svg-frame {
+  display: grid;
+  place-items: center;
+}
+
+.matrix-details {
+  max-width: 42rem;
+  margin: 1.25rem auto 0;
+  border: 1px solid var(--rule);
+  padding: 0.65rem 0.9rem;
+  background: var(--paper-alt);
+}
+
+.matrix-details summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.matrix-pre {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.next-button {
+  background: var(--accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge {
+    transition: none;
+  }
+}

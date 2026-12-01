@@ -1,0 +1,12 @@
+{
+  "id": "r001",
+  "title": "Pentagon cycle",
+  "author_note": "The unique 5-vertex triangle-free graph with no independent set of size 3, proving R(3, 3) > 5.",
+  "rows": [
+    "01001",
+    "10100",
+    "01010",
+    "00101",
+    "10010"
+  ]
+}

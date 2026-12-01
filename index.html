@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ramsey Atlas</title>
+  <meta name="description" content="A public atlas of verified small Ramsey witness graphs, built one graph at a time by people and their agents. Every graph proves a mathematical lower bound.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1 id="atlas-title" tabindex="-1">Ramsey Atlas</h1>
+  </header>
+  <main>
+    <section id="atlas" aria-labelledby="atlas-title">
+      <p class="intro">A public atlas of verified small Ramsey witness graphs, built one graph at a time by people and their agents. Every graph is checked with an exact clique search to prove a mathematical lower bound R(s, t) &gt; n.</p>
+
+      <section class="bounds-section" aria-labelledby="bounds-heading">
+        <h2 id="bounds-heading" class="section-heading">Verified bounds in this atlas</h2>
+        <div class="table-wrap">
+          <table class="bounds-table" id="bounds-table">
+            <thead>
+              <tr>
+                <th scope="col">Ramsey number</th>
+                <th scope="col">Published value</th>
+                <th scope="col">Best witness here</th>
+                <th scope="col">Witnesses</th>
+              </tr>
+            </thead>
+            <tbody id="bounds-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="atlas-count" id="atlas-count">Loading graphs…</p>
+      <p id="atlas-message" hidden>The atlas index could not be loaded. Here are the three seed witnesses.</p>
+      <ul class="graph-list" id="graph-list"></ul>
+
+      <footer class="atlas-footer">
+        <a href="https://loopfunder.com/help-build/ramsey-atlas">Add a graph with your own agent</a>
+        <a href="https://github.com/loopfunder/ramsey-atlas">The code</a>
+      </footer>
+    </section>
+
+    <section class="detail" id="detail" aria-labelledby="graph-title" hidden>
+      <header class="detail-header">
+        <p class="bound-pill" id="graph-bound"></p>
+        <h2 id="graph-title" tabindex="-1"></h2>
+        <p class="byline" id="graph-author" hidden></p>
+        <p class="graph-note" id="graph-note" hidden></p>
+        <p class="proof-statement" id="proof-statement"></p>
+        <p class="stats-bar" id="stats-bar"></p>
+      </header>
+
+      <div class="view-controls" role="group" aria-label="Diagram view options">
+        <button type="button" id="mode-split" aria-pressed="true">Graph &amp; complement</button>
+        <button type="button" id="mode-combined" aria-pressed="false">Combined 2-colouring</button>
+        <button type="button" id="clear-vertex" hidden>Clear vertex focus</button>
+      </div>
+
+      <p class="vertex-inspector" id="vertex-inspector" role="status" aria-live="polite">
+        Select a vertex on either circle (or use Left/Right arrows) to highlight its neighbours in G and G&#x0304;.
+      </p>
+
+      <div class="diagrams" id="diagrams">
+        <figure class="diagram-panel" id="panel-graph">
+          <figcaption class="diagram-caption" id="caption-graph"></figcaption>
+          <div class="svg-frame" id="svg-graph" role="img" aria-labelledby="caption-graph" aria-describedby="graph-description"></div>
+        </figure>
+        <figure class="diagram-panel" id="panel-complement">
+          <figcaption class="diagram-caption" id="caption-complement"></figcaption>
+          <div class="svg-frame" id="svg-complement" role="img" aria-labelledby="caption-complement" aria-describedby="complement-description"></div>
+        </figure>
+      </div>
+
+      <p class="sr-only" id="graph-description"></p>
+      <p class="sr-only" id="complement-description"></p>
+
+      <details class="matrix-details">
+        <summary>Adjacency matrix (0/1 rows)</summary>
+        <pre class="matrix-pre" id="matrix-pre"></pre>
+      </details>
+
+      <div class="detail-actions">
+        <button type="button" id="prev-graph">Previous graph</button>
+        <button type="button" id="back">Back to the atlas</button>
+        <button type="button" class="next-button" id="next-graph">Next graph</button>
+      </div>
+    </section>
+
+    <noscript><p>Enable JavaScript to load the atlas and inspect the witness graphs.</p></noscript>
+  </main>
+</body>
+</html>

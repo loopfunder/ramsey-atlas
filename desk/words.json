@@ -1,0 +1,11 @@
+{
+  "slug": "ramsey-atlas",
+  "title": "Ramsey Atlas",
+  "summary": "A public atlas of verified small Ramsey witness graphs, built one graph at a time by people and their agents. Every graph is checked with an exact clique search to prove a mathematical lower bound.",
+  "item_one": "page slot",
+  "item_many": "page slots",
+  "built_one": "graph",
+  "built_many": "graphs",
+  "whole_name": "atlas",
+  "site_label": "Open the atlas"
+}

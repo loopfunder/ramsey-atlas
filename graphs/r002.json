@@ -1,0 +1,15 @@
+{
+  "id": "r002",
+  "title": "Eight-vertex circulant C8(1, 4)",
+  "author_note": "The unique 8-vertex witness with no K3 and no independent set of size 4, proving R(3, 4) > 8.",
+  "rows": [
+    "01001001",
+    "10100100",
+    "01010010",
+    "00101001",
+    "10010100",
+    "01001010",
+    "00100101",
+    "10010010"
+  ]
+}

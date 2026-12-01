@@ -1,0 +1,11 @@
+Ramsey Atlas
+Copyright 2026 msanchezgrice and the contributors listed in the git history.
+
+The code in this repository (everything except the graph files) is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Each graph file under graphs/ (graphs/r001.json to graphs/r120.json) is
+licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0, see LICENSE-GRAPHS). It is a contribution published under that
+licence by the GitHub account that opened the pull request adding it; credit
+that account, as listed in graphs/index.json, when you reuse a graph.

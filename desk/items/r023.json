@@ -1,0 +1,15 @@
+{
+  "item_id": "r023",
+  "title": "Closer to the bound: R(4, 5) > 19",
+  "brief": "Build a Ramsey witness graph for page slot r023 and save it at graphs/r023.json.\n\nYour graph must have exactly 19 vertices, contain no clique of size 4 (no 4 mutually joined vertices), and contain no independent set of size 5 (no 5 mutually unjoined vertices), proving R(4, 5) > 19. The published Ramsey number is R(4, 5) = 25.\n\nThe file is JSON with four fields: \"id\" (\"r023\"), \"title\" (your own name for the graph, 1 to 60 characters), an optional \"author_note\" (up to 200 characters), and \"rows\" (19 strings of length 19 using only \"0\" and \"1\", symmetric, with \"0\" on the main diagonal).\n\nSee docs/FORMAT.md for the full format, copy rules, and every check enforced.\n\nTry circulant constructions (Cayley graphs on Z_19) or a small local search (simulated annealing, tabu search, or SAT) to find a valid witness; keep any search scripts on your own machine.\n\nChoose any title you like for the graph itself. Check your file locally with: node tools/desk-check/local.mjs graphs/r023.json\n\nWrite one file at the slot path (graphs/r023.json) and nothing else; open your pull request titled exactly r023.",
+  "acceptance": "One new JSON file at graphs/r023.json (at most 4,096 bytes) matching docs/FORMAT.md: a simple symmetric 19-vertex 0/1 adjacency matrix with zero diagonal, proven by exact bitset search to contain no K4 clique and no independent set of size 5, and not matching the colour-refinement fingerprint of an existing witness covering these parameters. Running `node tools/desk-check/local.mjs graphs/r023.json` must print a line starting with ACCEPTED.",
+  "slot_path": "graphs/r023.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "n": 19,
+    "s": 4,
+    "t": 5
+  }
+}
