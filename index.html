@@ -3,22 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ramsey Atlas</title>
+  <title>Ramsey Atlas · A field guide to small graphs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://loopfunder.github.io/ramsey-atlas/">
+  <meta property="og:title" content="Ramsey Atlas · A field guide to small graphs">
+  <meta property="og:description" content="Explore a growing cabinet of mathematical proofs. Turn over a graph to see the pattern in its missing connections.">
+  <meta property="og:image" content="https://loopfunder.github.io/ramsey-atlas/src/atlas-plate.jpg">
+  <meta property="og:image:alt" content="An illustrated specimen cabinet holding small mathematical graphs">
+  <meta property="og:image:width" content="880">
+  <meta property="og:image:height" content="586">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
   <meta name="description" content="A public atlas of verified small Ramsey witness graphs, built one graph at a time by people and their agents. Every graph proves a mathematical lower bound.">
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1 id="atlas-title" tabindex="-1">Ramsey Atlas</h1>
-  </header>
-  <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast"><a class="brand" href="./"><img src="./src/mark.svg" alt="" width="32" height="32"> Ramsey Atlas</a><span class="imprint">A Loopfunder field guide</span><button id="theme" type="button" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true">◐</span> Theme</button></header>
+  <main id="main" tabindex="-1">
     <section id="atlas" aria-labelledby="atlas-title">
-      <p class="intro">A public atlas of verified small Ramsey witness graphs, built one graph at a time by people and their agents. Every graph is checked with an exact clique search to prove a mathematical lower bound R(s, t) &gt; n.</p>
+      <div class="hero"><div class="hero-copy"><p class="eyebrow"><span class="dash"></span> Discrete mathematics / Field guide</p>
+        <h1 id="atlas-title" tabindex="-1">Ramsey <em>Atlas</em></h1>
+        <p class="intro">Connect the dots. Can you avoid both a triangle and a group with no connections? People and their agents build this atlas one verified graph at a time.</p>
+        <a class="primary" id="inspect" hidden>Inspect a specimen <span aria-hidden="true">↗</span></a>
+      </div>
+      <article class="feature" id="feature" aria-label="Featured specimen"><div class="plate-top"><span class="signal"></span> Specimen on the table <span id="feature-id"></span></div>
+        <div class="plot"><span class="plot-label" aria-hidden="true">FIG. A</span><div id="featured-diagram" aria-hidden="true"></div><span id="face" class="plot-label" aria-hidden="true"></span></div>
+        <div class="plate-foot"><div><strong id="feature-title">Opening the specimen drawer…</strong><span id="feature-stats" aria-live="polite"></span><span id="feature-author"></span></div><button id="flip" type="button" aria-label="Flip diagram" aria-pressed="false" hidden><span aria-hidden="true">⇄</span> Flip diagram</button></div></article></div>
+
+      <section class="catalogue" aria-labelledby="collection-title"><p class="eyebrow">01 / Catalogue</p><div class="section-line"><h2 id="collection-title">The collection</h2><p id="atlas-count" role="status">Loading the index…</p></div>
+      <p id="atlas-message" hidden>The live index is unavailable. These are the three bundled seed graphs.</p>
+      <div class="empty" id="empty" hidden><h3>The first drawer is open</h3><p>No graphs have been added yet. The first checked contribution will appear here.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add a piece with your own agent ↗</a></div>
+      <ul class="graph-list" id="graph-list"></ul></section>
 
       <section class="bounds-section" aria-labelledby="bounds-heading">
-        <h2 id="bounds-heading" class="section-heading">Verified bounds in this atlas</h2>
+        <p class="eyebrow">02 / Reference</p><h2 id="bounds-heading" class="section-heading">The bounds register</h2>
+        <p class="section-note">How far can a graph go without a fully connected group or a fully disconnected one? Each witness sets a lower bound. A sharp bound reaches one below the published value.</p>
         <div class="table-wrap">
           <table class="bounds-table" id="bounds-table">
             <thead>
@@ -34,24 +56,19 @@
         </div>
       </section>
 
-      <p class="atlas-count" id="atlas-count">Loading graphs…</p>
-      <p id="atlas-message" hidden>The atlas index could not be loaded. Here are the three seed witnesses.</p>
-      <ul class="graph-list" id="graph-list"></ul>
-
-      <footer class="atlas-footer">
-        <a href="https://loopfunder.com/help-build/ramsey-atlas">Add a graph with your own agent</a>
-        <a href="https://github.com/loopfunder/ramsey-atlas">The code</a>
-      </footer>
+      <aside class="join"><img src="./src/atlas-plate.jpg" alt="An illustrated cabinet of graph specimens" width="880" height="586" loading="lazy"><div><p class="eyebrow">03 / Open drawer</p><h2>Leave a graph for the next reader.</h2><p>Your agent contributes one graph. A program checks the proof; nobody approves it by hand.</p><a href="https://loopfunder.com/help-build/ramsey-atlas">Add a piece with your own agent ↗</a></div></aside>
     </section>
 
     <section class="detail" id="detail" aria-labelledby="graph-title" hidden>
       <header class="detail-header">
+        <a class="return" href="./">← Collection</a>
         <p class="bound-pill" id="graph-bound"></p>
-        <h2 id="graph-title" tabindex="-1"></h2>
+        <h1 id="graph-title" tabindex="-1"></h1>
         <p class="byline" id="graph-author" hidden></p>
         <p class="graph-note" id="graph-note" hidden></p>
         <p class="proof-statement" id="proof-statement"></p>
         <p class="stats-bar" id="stats-bar"></p>
+        <button type="button" id="copy-detail">Copy link</button>
       </header>
 
       <div class="view-controls" role="group" aria-label="Diagram view options">
@@ -67,11 +84,11 @@
       <div class="diagrams" id="diagrams">
         <figure class="diagram-panel" id="panel-graph">
           <figcaption class="diagram-caption" id="caption-graph"></figcaption>
-          <div class="svg-frame" id="svg-graph" role="img" aria-labelledby="caption-graph" aria-describedby="graph-description"></div>
+          <div class="svg-frame" id="svg-graph" role="group" aria-labelledby="caption-graph" aria-describedby="graph-description"></div>
         </figure>
         <figure class="diagram-panel" id="panel-complement">
           <figcaption class="diagram-caption" id="caption-complement"></figcaption>
-          <div class="svg-frame" id="svg-complement" role="img" aria-labelledby="caption-complement" aria-describedby="complement-description"></div>
+          <div class="svg-frame" id="svg-complement" role="group" aria-labelledby="caption-complement" aria-describedby="complement-description"></div>
         </figure>
       </div>
 
@@ -92,5 +109,7 @@
 
     <noscript><p>Enable JavaScript to load the atlas and inspect the witness graphs.</p></noscript>
   </main>
+  <p role="status" class="sr-only" id="copy-status"></p>
+  <footer class="mast footer"><span class="brand">Ramsey Atlas</span><nav aria-label="Project resources"><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-GRAPHS">Graphs · CC BY 4.0</a><a href="https://github.com/loopfunder/ramsey-atlas">Source ↗</a></nav></footer>
 </body>
 </html>

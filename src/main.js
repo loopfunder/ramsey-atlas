@@ -67,9 +67,8 @@ function svgEl(tag, attrs = {}) {
 function renderAuthor(byline, author) {
   byline.replaceChildren();
   const hasHandle = author && /^[a-z0-9-]+$/i.test(author) && author !== 'seed' && author !== 'unknown';
-  const name = author?.startsWith('~') ? author.slice(1) : author;
-  byline.hidden = !name;
-  if (!name) return;
+  const name = author === 'seed' ? 'the seed collection' : (!author || author === 'unknown') ? 'an unrecorded contributor' : author.replace(/^~/, '');
+  byline.hidden = false;
 
   const attribution = el(hasHandle ? 'a' : 'span', null, name);
   if (hasHandle) attribution.href = `https://github.com/${author}`;
@@ -139,7 +138,8 @@ function buildCircleSvg(parsed, { mode = 'graph', preview = false, selectedVerte
 
     if (!preview && onSelectVertex) {
       g.dataset.vertex = String(pt.v);
-      g.setAttribute('tabindex', '0');
+      g.setAttribute('tabindex', pt.v === (selectedVertex ?? 0) ? '0' : '-1');
+      g.append(svgEl('circle', { cx: pt.x, cy: pt.y, r: 14, fill: 'transparent' }));
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', `Vertex ${pt.v}, degree ${parsed.degrees[pt.v]} in G, degree ${parsed.nonNeighbors[pt.v].length} in complement`);
       g.setAttribute('aria-pressed', String(isSelected));
@@ -177,6 +177,19 @@ function buildCircleSvg(parsed, { mode = 'graph', preview = false, selectedVerte
   return svg;
 }
 
+async function copyLink(button, entry) {
+  const target = new URL(window.location.href);
+  target.hash = entry.id;
+  try {
+    await navigator.clipboard.writeText(target.href);
+    button.textContent = 'Copied';
+    setTimeout(() => { button.textContent = 'Copy link'; }, 1800);
+    document.getElementById('copy-status').textContent = `Copied the link to ${entry.title}`;
+  } catch {
+    window.prompt('Copy this specimen link', target.href);
+  }
+}
+
 function graphCard(entry) {
   const card = el('li', 'graph-card');
   const link = el('a', 'graph-link');
@@ -184,19 +197,24 @@ function graphCard(entry) {
 
   const preview = el('div', 'preview');
   preview.setAttribute('aria-hidden', 'true');
-  preview.append(buildCircleSvg(entry.parsed, { mode: 'graph', preview: true }));
+  preview.append(el('span', 'tab', entry.id), buildCircleSvg(entry.parsed, { mode: 'graph', preview: true }), el('span', 'card-arrow', '↗'));
 
   const summary = el('div', 'card-summary');
   summary.append(
     el('p', 'card-bound', `R(${entry.s}, ${entry.t}) > ${entry.n}`),
-    el('h2', 'card-title', entry.title),
+    el('h3', 'card-title', entry.title),
     el('p', 'card-stats', `${entry.n} vertices · ${entry.edges} edges · ${entry.non_edges} non-edges`),
   );
 
   const author = el('p', 'byline card-author');
   renderAuthor(author, entry.author);
   link.append(preview, summary);
-  card.append(link, author);
+  const copy = el('button', 'copy', 'Copy link');
+  copy.type = 'button';
+  copy.addEventListener('click', () => copyLink(copy, entry));
+  const credit = el('div', 'credit');
+  credit.append(author, copy);
+  card.append(link, credit);
   return { card, link };
 }
 
@@ -258,10 +276,49 @@ async function mount() {
   const modeCombinedBtn = get('mode-combined');
   const clearVertexBtn = get('clear-vertex');
 
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  let preference;
+  try { preference = localStorage.getItem('ramsey-theme'); } catch {}
+  function updateTheme() {
+    const dark = preference ? preference === 'dark' : system.matches;
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    get('theme').setAttribute('aria-pressed', String(dark));
+  }
+  updateTheme();
+  system.addEventListener('change', updateTheme);
+  get('theme').addEventListener('click', () => {
+    preference = document.documentElement.style.colorScheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('ramsey-theme', preference); } catch {}
+    updateTheme();
+  });
+
   const { graphs, fallback } = await loadAtlas();
   get('atlas-message').hidden = !fallback;
   get('atlas-count').textContent = `${graphs.length} ${graphs.length === 1 ? 'verified witness graph' : 'verified witness graphs'}`;
   renderBoundsTable(boundsBody, graphs);
+
+  const featured = graphs[graphs.length - 1];
+  get('empty').hidden = Boolean(featured);
+  get('feature').hidden = !featured;
+  if (featured) {
+    let flipped = false;
+    const inspect = get('inspect');
+    inspect.href = `#${featured.id}`;
+    inspect.hidden = false;
+    get('feature-id').textContent = featured.id;
+    get('feature-title').textContent = featured.title;
+    renderAuthor(get('feature-author'), featured.author);
+    const draw = () => {
+      const count = flipped ? featured.non_edges : featured.edges;
+      get('featured-diagram').replaceChildren(buildCircleSvg(featured.parsed, { mode: flipped ? 'complement' : 'graph', preview: true }));
+      get('face').textContent = flipped ? 'Ḡ / Reverse' : 'G / Obverse';
+      get('feature-stats').textContent = `${flipped ? 'Complement' : 'Graph'} · ${featured.n} vertices · ${count} edges`;
+      get('flip').setAttribute('aria-pressed', String(flipped));
+    };
+    get('flip').hidden = false;
+    get('flip').addEventListener('click', () => { flipped = !flipped; draw(); });
+    draw();
+  }
 
   let current = null;
   let combinedMode = false;
@@ -284,7 +341,7 @@ async function mount() {
 
     if (combinedMode) {
       panelComp.hidden = true;
-      captionGraph.textContent = `Combined 2-colouring of K${current.n}: crimson = G (${current.edges} edges, no K${current.s}), cobalt = Ḡ (${current.non_edges} edges, no K${current.t})`;
+      captionGraph.textContent = `Combined K${current.n}: solid = graph (${current.edges} edges), dashed = complement (${current.non_edges} edges)`;
       svgGraph.replaceChildren(buildCircleSvg(parsed, { mode: 'combined', selectedVertex, onSelectVertex: onSelect }));
     } else {
       panelComp.hidden = false;
@@ -317,6 +374,7 @@ async function mount() {
     detailSection.hidden = !current;
 
     if (!current) {
+      document.title = 'Ramsey Atlas · A field guide to small graphs';
       const cards = graphs.map((entry) => graphCard(entry));
       list.replaceChildren(...cards.map(({ card }) => card));
       if (previous) {
@@ -328,6 +386,8 @@ async function mount() {
 
     const { parsed } = current;
     const totalPairs = (current.n * (current.n - 1)) / 2;
+    document.title = `${current.title} · Ramsey Atlas`;
+    get('prev-graph').disabled = get('next-graph').disabled = graphs.length < 2;
     const density = ((100 * current.edges) / totalPairs).toFixed(1);
     const degText = parsed.minDeg === parsed.maxDeg
       ? `${parsed.minDeg}-regular`
@@ -363,16 +423,27 @@ async function mount() {
 
   window.addEventListener('hashchange', route);
   get('back').addEventListener('click', backToAtlas);
+  get('copy-detail').addEventListener('click', (event) => copyLink(event.currentTarget, current));
   get('prev-graph').addEventListener('click', () => stepGraph(-1));
   get('next-graph').addEventListener('click', () => stepGraph(1));
   modeSplitBtn.addEventListener('click', () => { combinedMode = false; renderDetailDiagrams(); });
   modeCombinedBtn.addEventListener('click', () => { combinedMode = true; renderDetailDiagrams(); });
-  clearVertexBtn.addEventListener('click', () => { selectedVertex = null; renderDetailDiagrams(); });
+  clearVertexBtn.addEventListener('click', () => {
+    selectedVertex = null;
+    renderDetailDiagrams();
+    svgGraph.querySelector('[tabindex="0"]').focus();
+  });
+  document.querySelector('.skip').addEventListener('click', (event) => {
+    event.preventDefault();
+    get('main').focus();
+  });
 
   document.addEventListener('keydown', (event) => {
     if (!current || event.defaultPrevented || event.isComposing || event.altKey
       || event.ctrlKey || event.metaKey || needsKeystrokes(event.target)) return;
 
+    const focused = event.target.closest?.('[data-vertex]');
+    const start = selectedVertex ?? (focused ? Number(focused.dataset.vertex) : null);
     if (event.key === 'Escape') {
       if (selectedVertex !== null) {
         selectedVertex = null;
@@ -381,10 +452,10 @@ async function mount() {
         backToAtlas();
       }
     } else if (event.key === 'ArrowRight') {
-      selectedVertex = selectedVertex === null ? 0 : (selectedVertex + 1) % current.n;
+      selectedVertex = start === null ? 0 : (start + 1) % current.n;
       renderDetailDiagrams();
     } else if (event.key === 'ArrowLeft') {
-      selectedVertex = selectedVertex === null ? current.n - 1 : (selectedVertex - 1 + current.n) % current.n;
+      selectedVertex = start === null ? current.n - 1 : (start - 1 + current.n) % current.n;
       renderDetailDiagrams();
     } else if (event.key.toLowerCase() === 'c') {
       combinedMode = !combinedMode;
