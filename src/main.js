@@ -265,7 +265,7 @@ function slotCard(item, row, openSlot) {
   body.append(el('p', 'slot-meta', `${detail.tier} · ${item_id}`),
     heading,
     el('p', 'slot-description', detail.summary),
-    el('p', 'slot-effort', `About ${detail.effort.minutes} min · ${detail.effort.model} compute`));
+    el('p', 'slot-effort', `About ${detail.effort.minutes} min · ${detail.effort.model} effort`));
   const requirements = el('details', 'slot-requirements');
   const needs = el('ul');
   for (const line of detail.needs) needs.append(el('li', null, line));
