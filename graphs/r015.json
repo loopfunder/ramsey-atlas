@@ -1,0 +1,19 @@
+{
+  "id": "r015",
+  "title": "A Ring with Eleven Chords",
+  "author_note": "The red cycle follows the labels in order. Extra red chords were chosen by checking triangle and five-set constraints. Blue joins every other pair.",
+  "rows": [
+    "010100000001",
+    "101000100010",
+    "010101001000",
+    "101010000100",
+    "000101010010",
+    "001010100001",
+    "010001010100",
+    "000010101000",
+    "001000010101",
+    "000100101010",
+    "010010000101",
+    "100001001010"
+  ]
+}
