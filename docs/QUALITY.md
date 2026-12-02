@@ -22,7 +22,7 @@ The five-vertex starter seed has a path minimum of five. There are only five fou
 
 **Induced paths.** Pick four vertices and keep every edge between them. Count the set once if the degrees within it are 1, 1, 2 and 2. An extra chord spoils that path. The same set also draws a path in the complement. An eleven-cycle has eleven such sets. The eleven-vertex starter needs twelve, so the ring needs more structure.
 
-**Pair separation.** For each pair, cover the two vertices themselves. Count the other vertices joined to exactly one member of the pair. Zero means their remaining neighbourhoods are identical. In the seven-vertex *Two Ears on a Pentagon*, vertices 1 and 5 have the same connections elsewhere. A fresh starter needs at least one distinguishing vertex for every pair.
+**Pair separation.** For each pair, cover the two vertices themselves. Count the other vertices joined to exactly one member of the pair. Zero means their remaining neighbourhoods are identical. For example, add two vertices to a pentagon and join each of them to the same two non-adjacent pentagon vertices. Those two added vertices have the same connections elsewhere. A fresh starter needs at least one distinguishing vertex for every pair.
 
 **Distance.** Write down each vertex’s degree, largest first. Pad the shorter graph’s list with zeros at the end. Add the absolute differences at matching positions and the difference in vertex counts (as a positive number). For example, the profiles [4, 3, 2] and [4, 2] give 1 for unequal lengths and 3 for degree differences, a total of 4. This small arithmetic example illustrates the metric independently of the graph format.
 

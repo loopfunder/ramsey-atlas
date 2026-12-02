@@ -60,6 +60,12 @@ export async function loadAtlas(fetchAtlas = fetch, signal) {
   }
 }
 
+// The collection leads with the best work: highest tier first, most recent within a tier.
+const TIER_RANK = { showcase: 0, standard: 1, starter: 2 };
+export function bestFirst(graphs) {
+  return graphs.toSorted((a, b) => (TIER_RANK[a.tier] ?? 3) - (TIER_RANK[b.tier] ?? 3) || b.id.localeCompare(a.id));
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -538,8 +544,9 @@ async function mount() {
       backToAtlas();
       return;
     }
-    const idx = (graphs.findIndex(graph => graph.id === current.id) + delta + graphs.length) % graphs.length;
-    window.location.hash = graphs[idx].id;
+    const shown = bestFirst(graphs);
+    const idx = (shown.findIndex(graph => graph.id === current.id) + delta + shown.length) % shown.length;
+    window.location.hash = shown[idx].id;
   }
 
   window.addEventListener('hashchange', route);
@@ -607,7 +614,7 @@ async function mount() {
     renderBoundsTable(boundsBody,graphs);
     const focus=document.activeElement;
     const prior=list.contains(focus)?focus.closest('[data-slot]')?.dataset.slot:null;
-    list.replaceChildren(...graphs.map(g=>graphCard(g,state.replaying?'':state.placement(g.id),state.arrived(g.id)).card));
+    list.replaceChildren(...bestFirst(graphs).map(g=>graphCard(g,state.replaying?'':state.placement(g.id),state.arrived(g.id)).card));
     if (prior) list.querySelector('[data-slot="'+prior+'"] '+(focus.tagName==='BUTTON'?'button':'a'))?.focus({preventScroll:true});
     const target=graphs.find(g=>'#'+g.id===location.hash);
     if (target?.id!==current?.id || (current && JSON.stringify(current)!==JSON.stringify(target))) route();
