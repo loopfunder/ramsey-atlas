@@ -1,5 +1,5 @@
 import { mountDrawers } from './drawers.js';
-import { slotStatus } from './live-world.js';
+import { countLine, parseBoard, readDesk, slotStatus } from './live-world.js';
 import { samples } from './samples.js';
 import {
   isAtlasId,
@@ -374,7 +374,19 @@ async function mount() {
   });
 
   const initial = await loadAtlas();
-  let graphs=[], open=null, state, selectedSlot=null, dialogKey='', slotKey='', graphKey='', featuredKey='';
+  let graphs=[], open=null, state, selectedSlot=null, dialogKey='', slotKey='', graphKey='', featuredKey='', board=null;
+  // The founding graphs are the bundled seeds; without a board read they keep the count line honest.
+  const foundingIds=new Set(samples.map(sample=>sample.id));
+  function renderCount() {
+    if (!state) return;
+    const historical=state.replaying && !state.presentDay;
+    get('atlas-count').textContent=countLine(graphs,historical?null:board,foundingIds);
+  }
+  async function readBoard() {
+    if (document.hidden) return;
+    try { board=parseBoard(await readDesk('board')) ?? board; } catch {}
+    renderCount(); slotKey=''; if (state) renderSlots();
+  }
   const dialog=get('slot-dialog'), filter=get('slot-tier');
   function openSlot(id) {
     const item=open?.find(item=>item.item_id===id);
@@ -392,15 +404,18 @@ async function mount() {
   dialog.addEventListener('close',()=>{ selectedSlot=null; });
   function renderSlots() {
     const items=(open ?? []).filter(item=>filter.value==='all' || item.detail.tier===filter.value);
-    const key=JSON.stringify([state.replaying,open===null,items.map(i=>[i,state.status(i.item_id)])]);
+    const key=JSON.stringify([filter.value,state.replaying,open===null,board&&[board.open,board.total,board.busy],items.map(i=>[i,state.status(i.item_id)])]);
     if (key===slotKey) return;
     slotKey=key;
     get('commissions').hidden=state.replaying;
     filter.disabled=open===null;
     const available=items.filter(item=>!state.status(item.item_id)).length;
     const occupied=items.length-available;
-    get('slots-count').textContent=open===null?'Open-slot data is unavailable in this index.':
-      available+' open '+(available===1?'slot':'slots')+(occupied?' · '+occupied+' in progress':'');
+    // The all-tiers total is the desk's own number, the same one the count line uses.
+    get('slots-count').textContent=filter.value==='all'
+      ? (board ? board.open+' open of '+board.total+' page slots'+(board.busy?' · '+board.busy+' in progress':'') : '')
+      : open===null?'Open-slot data is unavailable in this index.':
+        available+' open '+filter.value+' '+(available===1?'slot':'slots')+(occupied?' · '+occupied+' in progress':'');
     const list=get('slot-list'), active=document.activeElement;
     const focused=list.contains(active) && active.closest('[data-slot]')?.dataset.slot;
     const existing=new Map([...list.children].map(card=>[card.dataset.slot,card]));
@@ -606,11 +621,11 @@ async function mount() {
       } else openSlot(selectedSlot);
     }
     renderFeature();
+    renderCount();
     get('empty').hidden=Boolean(graphs.length) || state.replaying;
     const key=JSON.stringify(graphs.map(g=>[g.id,g.rows,g.title,g.author,g.author_note,g.s,g.t,state.replaying?'':state.placement(g.id)]));
     if (key===graphKey) return;
     graphKey=key;
-    get('atlas-count').textContent=graphs.length+' verified witness '+(graphs.length===1?'graph':'graphs');
     renderBoundsTable(boundsBody,graphs);
     const focus=document.activeElement;
     const prior=list.contains(focus)?focus.closest('[data-slot]')?.dataset.slot:null;
@@ -620,6 +635,8 @@ async function mount() {
     if (target?.id!==current?.id || (current && JSON.stringify(current)!==JSON.stringify(target))) route();
     else if (!current && !dialog.open && open?.some(item=>'#'+item.item_id===location.hash)) route();
   },openSlot);
+  void readBoard();
+  setInterval(readBoard,60000);
 }
 
 if (typeof document !== 'undefined') void mount();

@@ -66,14 +66,15 @@ export function mountDrawers(initial, loadAtlas, renderCatalogue, openSlot) {
     for (const [id,row] of recent.filter(([id])=>!world.live.has(id)).slice(0,5)) {
       rows.push({id,label:built.has(id)?placed(row):slotStatus(row),at:row.at});
     }
-    const departures=[...world.departures].filter(([id])=>!built.has(id) && !world.live.has(id) && !world.arrivals.has(id));
+    // Removals stay out of the public feed: a removed graph simply leaves the drawers.
+    const departures=[...world.departures].filter(([id,row])=>row.kind!=='removed' && !built.has(id) && !world.live.has(id) && !world.arrivals.has(id));
     for (const [id,row] of departures.sort((a,b)=>Date.parse(b[1].at)-Date.parse(a[1].at)).slice(0,3)) {
-      rows.push({id,label:row.kind==='removed'?'Specimen withdrawn':'Open again',at:row.at});
+      rows.push({id,label:'Open again',at:row.at});
     }
     const next=new Map(rows.map(r=>[r.id,r.label]));
     const changes=rows.filter(r=>activityLabels.get(r.id)!==r.label).map(r=>r.id+' · '+r.label);
     for (const id of activityLabels.keys()) {
-      if (!world.failures && !next.has(id) && !built.has(id) && slots.has(id)) changes.push(id+' · Open again');
+      if (!world.failures && !next.has(id) && !built.has(id) && slots.has(id) && world.departures.get(id)?.kind!=='removed') changes.push(id+' · Open again');
     }
     activityLabels=next;
     if (changes.length) get('world-announcement').textContent=changes.join('. ');
@@ -114,7 +115,7 @@ export function mountDrawers(initial, loadAtlas, renderCatalogue, openSlot) {
       const graph=built.get(id), item=open.get(id), historical=outlines.get(id);
       const row=historicalFrame ? null : world.status(id);
       const state=graph?'built':historical?'historical':historicalFrame?'empty':row?.state ?? (item?'open':'withdrawn');
-      const label=graph ? (row?.state==='accepted'?placed(row):'Built') : historical?'Historical outline':historicalFrame?'Empty drawer':item||row?slotStatus(row):'Withdrawn';
+      const label=graph ? (row?.state==='accepted'?placed(row):'Built') : historical?'Placed · picture pending':historicalFrame?'Empty drawer':item||row?slotStatus(row):'Open again';
       const title=graph?.title || historical?.title || item?.title || id;
       const accessible=[id,title,label].join(' · ');
       const domId='drawer-'+id;

@@ -118,39 +118,59 @@ export async function pollAtlas(world, {readIndex, readActivity, now = Date.now(
   ]);
 }
 
+// The public replay shows arrivals only. An installation the desk later removed never appears,
+// and a slot filled again after a removal arrives as an ordinary placement.
 export function makeReplay(graphs, timeline) {
   const rows = timeline?.project === project && Array.isArray(timeline.items) ? timeline.items : [];
-  const installations = rows.filter(r => isAtlasId(r?.item_id) && validDate(r.accepted_at));
-  const current = new Set(installations.filter(r => !r.removed_at).map(r => r.item_id));
-  const former = new Set(installations.filter(r => r.removed_at).map(r => r.item_id));
-  const steps = [];
-  for (const row of installations) {
-    steps.push({row, time:Date.parse(row.accepted_at), at:row.accepted_at, remove:false});
-    if (validDate(row.removed_at))
-      steps.push({row, time:Date.parse(row.removed_at), at:row.removed_at, remove:true});
-  }
+  const installations = rows.filter(r => isAtlasId(r?.item_id) && validDate(r.accepted_at) && !r.removed_at);
+  const current = new Set(installations.map(r => r.item_id));
+  const steps = installations.map(row => ({row, time:Date.parse(row.accepted_at), at:row.accepted_at}));
+  // Graphs without a desk installation (the founding graphs) are on the table before the first arrival.
   for (const graph of graphs) {
     if (!current.has(graph.id)) steps.push({
-      row:{item_id:graph.id, title:graph.title, handle:graph.author},
-      time:former.has(graph.id) ? Infinity : -Infinity, at:null, remove:false,
+      row:{item_id:graph.id, title:graph.title, handle:graph.author}, time:-Infinity, at:null,
     });
   }
-  steps.sort((a,b) => a.time-b.time || a.row.item_id.localeCompare(b.row.item_id)
-    || Number(Boolean(b.row.removed_at))-Number(Boolean(a.row.removed_at)) || Number(a.remove)-Number(b.remove));
+  steps.sort((a,b) => a.time-b.time || a.row.item_id.localeCompare(b.row.item_id));
   const published = new Set(graphs.map(g => g.id));
   return {
     steps, duration:Math.min(40000,steps.length*250),
     frame(position) {
       const visible = new Map();
-      for (const {row,remove} of steps.slice(0,position)) {
-        if (!remove) visible.set(row.item_id,row);
-        else if (visible.get(row.item_id) === row) visible.delete(row.item_id);
-      }
+      for (const {row} of steps.slice(0,position)) visible.set(row.item_id,row);
       if (position >= steps.length) return {graphs, outlines:[]};
       return {
-        graphs: graphs.filter(g => visible.has(g.id) && !visible.get(g.id).removed_at),
-        outlines:[...visible.values()].filter(r => r.removed_at || !published.has(r.item_id)),
+        graphs: graphs.filter(g => visible.has(g.id)),
+        outlines:[...visible.values()].filter(r => !published.has(r.item_id)),
       };
     },
   };
+}
+
+// One honest count line. Contributors' built pieces, open slots and the ticket total come from the
+// desk's public board; founding graphs are the published graphs that are not desk tickets. Without a
+// board read the line keeps to the built part and names no open or ticket numbers.
+export function parseBoard(data) {
+  const c = data?.counters, items = data?.items;
+  if (!c || !Array.isArray(items) || !items.length) return null;
+  const n = key => Number.isSafeInteger(c[key]) && c[key] >= 0 ? c[key] : null;
+  if (n('open') === null || n('merged') === null) return null;
+  const ids = new Set(items.map(i => i?.item_id).filter(isAtlasId));
+  if (ids.size !== items.length) return null;
+  return {open:n('open'), merged:n('merged'), total:ids.size, ids,
+    busy:(n('taken') ?? 0) + (n('submitted') ?? 0) + (n('review') ?? 0)};
+}
+
+export function countParts(graphs, board, foundingIds = new Set()) {
+  const founding = graphs.filter(g => board ? !board.ids.has(g.id) : foundingIds.has(g.id)).length;
+  const contributed = board ? board.merged : graphs.length - founding;
+  return {built:founding + contributed, founding, contributed,
+    open:board ? board.open : null, total:board ? board.total : null};
+}
+
+export function countLine(graphs, board, foundingIds) {
+  const p = countParts(graphs, board, foundingIds);
+  const head = p.built + ' ' + (p.built === 1 ? 'graph' : 'graphs') + ' built: ' + p.founding + ' founding, '
+    + p.contributed + ' by contributors';
+  return board ? head + ' · ' + p.open + ' open of ' + p.total + ' page slots' : head;
 }

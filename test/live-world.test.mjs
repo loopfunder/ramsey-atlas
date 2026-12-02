@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AtlasWorld, makeReplay, pollAtlas } from '../src/live-world.js';
+import { AtlasWorld, countLine, makeReplay, parseBoard, pollAtlas } from '../src/live-world.js';
 
 const fixture = name => JSON.parse(readFileSync(new URL('./fixtures/live/' + name + '.json', import.meta.url)));
 const activity = fixture('activity'), timeline = fixture('timeline');
@@ -38,18 +38,52 @@ test('recorded remove and rebuild survive duplicate activity delivery', () => {
   assert.equal(world.cursor, activity.cursor);
 });
 
-test('replay shows each historical installation only during its own lifetime', () => {
+test('replay shows arrivals only: a removed installation never appears and its refill arrives normally', () => {
   const plan = makeReplay(graphs, {...timeline, items: [...timeline.items].reverse()});
-  assert.equal(plan.steps.length, 8);
-  assert.equal(plan.duration, 2000);
+  assert.equal(plan.steps.length, 6);
+  assert.equal(plan.duration, 1500);
+  assert.equal(plan.steps.some(s => s.row.handle === '~pilot-builder'), false, 'the removed pilot installation is left out');
+  assert.equal(plan.steps.some(s => 'remove' in s || s.row.removed_at), false);
   assert.deepEqual(plan.frame(0).graphs, []);
   assert.deepEqual(plan.frame(3).graphs, graphs.slice(0,3));
-  assert.equal(plan.frame(4).outlines[0].item_id, id);
-  assert.equal(plan.frame(4).graphs.includes(graphs[3]), false);
-  assert.deepEqual(plan.frame(5).outlines, []);
-  assert.equal(plan.frame(6).graphs.includes(graphs[3]), true);
-  assert.deepEqual(plan.frame(8).graphs, graphs);
+  assert.equal(plan.steps[3].row.handle, '~sol-seed-f');
+  assert.equal(plan.frame(4).graphs.includes(graphs[3]), true);
+  for (let i = 0; i <= plan.steps.length; i++) assert.deepEqual(plan.frame(i).outlines, []);
+  assert.deepEqual(plan.frame(6).graphs, graphs);
   assert.deepEqual(makeReplay(graphs, null).frame(6).graphs, graphs);
+});
+
+test('a removed graph never shows as an outline or a placement, even before its refill is published', () => {
+  const items = [{item_id:'r004', handle:'~gone', accepted_at:'2026-12-01T10:00:00Z', removed_at:'2026-12-01T11:00:00Z'}];
+  const plan = makeReplay(graphs.filter(g => g.id !== 'r004'), {project:'ramsey-atlas', items});
+  assert.equal(plan.steps.length, 5);
+  assert.equal(plan.steps.some(s => s.row.item_id === 'r004'), false);
+});
+
+test('the count line splits founding and contributed graphs and takes open and ticket numbers from the board', () => {
+  const nine = ['r001','r002','r003','r004','r005','r006','r015','r019','r024'].map(id => ({id}));
+  const items = Array.from({length: 30}, (_, i) => ({item_id: 'r0' + String(i + 4).padStart(2, '0'), state: 'open'}));
+  const board = parseBoard({counters: {open: 24, taken: 0, submitted: 0, review: 0, merged: 6, declined: 0}, items});
+  assert.equal(board.total, 30);
+  assert.equal(countLine(nine, board), '9 graphs built: 3 founding, 6 by contributors · 24 open of 30 page slots');
+  // Founding graphs are the published graphs that are not desk tickets.
+  assert.equal(countLine(nine.slice(0, 5), {...board, merged: 2}), '5 graphs built: 3 founding, 2 by contributors · 24 open of 30 page slots');
+  // Without a desk read: the built part only, never a local open or ticket total.
+  const offline = countLine(nine, null, new Set(['r001', 'r002', 'r003']));
+  assert.equal(offline, '9 graphs built: 3 founding, 6 by contributors');
+  assert.doesNotMatch(offline, /open|slots/);
+  assert.equal(parseBoard(null), null);
+  assert.equal(parseBoard({counters: {open: 'x', merged: 1}, items}), null);
+  assert.equal(parseBoard({counters: {open: 1, merged: 1}, items: []}), null);
+});
+
+test('the public feed leaves removals out', () => {
+  const world = new AtlasWorld();
+  world.publish(packed);
+  world.activity(activity);
+  // The pilot installation of r004 was removed; only the refill is an arrival and no removal is pending.
+  assert.equal(world.arrivals.get(id).handle, '~sol-seed-f');
+  assert.equal([...world.departures.values()].some(d => d.kind === 'removed'), false);
 });
 
 test('an unreachable desk backs off while the local publication keeps advancing', async () => {

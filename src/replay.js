@@ -17,7 +17,7 @@ export function mountReplay(getGraphs, draw, changeMode, reduced) {
     if (end) frame.graphs=getGraphs();
     const count=frame.graphs.length+frame.outlines.length;
     const date=last?.at ? new Date(last.at).toLocaleString('en',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC' : '';
-    const event=last ? last.row.item_id+' '+(last.remove ? 'removed' : 'placed') : 'Before the first placement';
+    const event=last ? last.row.item_id+' placed' : 'Before the first placement';
     const caption=[date || (step ? 'Date unrecorded' : ''),event,count+' '+(count===1?'specimen':'specimens'),
       end?'Present day':'',timeline?.truncated?'Partial history':!timeline?'Published order':''].filter(Boolean).join(' · ');
     get('replay-caption').textContent=caption;
