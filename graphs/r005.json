@@ -1,0 +1,16 @@
+{
+  "id": "r005",
+  "title": "Twelve pentagons around a hub",
+  "author_note": "Fourteen edges with one degree-4 hub at vertex 4. Its four 4-cycles and twelve 5-cycles interlock, so no triangle closes and every five vertices meet an edge.",
+  "rows": [
+    "011010000",
+    "100001001",
+    "100000110",
+    "000011100",
+    "100100011",
+    "010100010",
+    "001100001",
+    "001011000",
+    "010010100"
+  ]
+}
