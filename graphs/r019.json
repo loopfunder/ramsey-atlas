@@ -1,0 +1,21 @@
+{
+  "id": "r019",
+  "title": "Triangles on Both Sides",
+  "author_note": "An independent pair search removed every monochromatic four-set. The two colours retain 37 red triangles and 35 blue triangles.",
+  "rows": [
+    "01001000110110",
+    "10011000001011",
+    "00000110011011",
+    "01000001101011",
+    "11000110011101",
+    "00101011001110",
+    "00101100110001",
+    "00010100101100",
+    "10010011010101",
+    "10101010101010",
+    "01111101010000",
+    "10001101100011",
+    "11110100010100",
+    "01111010100100"
+  ]
+}
